@@ -1,6 +1,6 @@
 dependencies:
 - name: argo-rollouts
   repository: https://argoproj.github.io/argo-helm
-  version: 2.43.8
-digest: sha256:e21ce51b8aa1c7c0cbe8dfeca5896ee2f81cddcd3a0303c77236c8c658b94758
-generated: "2026-11-03T11:04:40.613447054-05:00"
+  version: 2.43.12
+digest: sha256:c51b5332042ff6b331c0e10be69e2cc223fac5223ecd3063e1c81271e321ee3c
+generated: "2026-11-28T00:31:06.920298272-05:00"

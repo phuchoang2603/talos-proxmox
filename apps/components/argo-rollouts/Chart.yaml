@@ -5,5 +5,5 @@ type: application
 version: 0.1.0
 dependencies:
   - name: argo-rollouts
-    version: 2.43.8
+    version: 2.43.12
     repository: https://argoproj.github.io/argo-helm

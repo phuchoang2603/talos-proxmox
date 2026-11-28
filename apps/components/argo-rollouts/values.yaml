@@ -24,7 +24,7 @@ argo-rollouts:
         location: file:///plugins/rollouts-plugin-trafficrouter-gatewayapi
     initContainers:
       - name: copy-gatewayapi-plugin
-        image: ghcr.io/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi:v0.17.0@sha256:bc40d5edf13307e455f6c18cbf9cc79715165cbee8b05a674fd88119f119d4a2
+        image: ghcr.io/argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi:v0.18.0@sha256:4646e8c9ef578bfa587c3f8f1fe91fa40a6d480caea226e032a2ab6218dc5541
         command: [/bin/sh, -c]
         args:
           - cp /bin/rollouts-plugin-trafficrouter-gatewayapi /plugins/
