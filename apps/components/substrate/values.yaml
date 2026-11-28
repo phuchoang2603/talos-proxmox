@@ -34,16 +34,12 @@ substrate:
       value: https://minio.home.phuchoang.sbs
     - name: AWS_S3_USE_PATH_STYLE
       value: 'true'
-    - name: AWS_ACCESS_KEY_ID
-      valueFrom:
-        secretKeyRef:
-          name: substrate-snapshots
-          key: access-key
-    - name: AWS_SECRET_ACCESS_KEY
-      valueFrom:
-        secretKeyRef:
-          name: substrate-snapshots
-          key: secret-key
+    - name: AWS_WEB_IDENTITY_TOKEN_FILE
+      value: /run/rustfs-token/token
+    - name: AWS_ROLE_ARN
+      value: arn:aws:iam::000000000000:role/rustfs
+    - name: AWS_ENDPOINT_URL_STS
+      value: https://minio.home.phuchoang.sbs
   ateController:
     resources:
       requests: {cpu: 10m, memory: 64Mi}

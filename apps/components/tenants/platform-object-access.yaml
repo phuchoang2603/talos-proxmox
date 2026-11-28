@@ -3,7 +3,11 @@
   prefixes: [artifacts/]
   mode: readwrite
 - namespace: ate-system
-  serviceAccount: substrate
+  serviceAccount: ate-api-server
+  prefixes: [substrate/]
+  mode: readwrite
+- namespace: ate-system
+  serviceAccount: atelet
   prefixes: [substrate/]
   mode: readwrite
 - namespace: langfuse
