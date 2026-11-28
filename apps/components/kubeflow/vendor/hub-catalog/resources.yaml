@@ -13,6 +13,7 @@ spec:
             memory: 64Mi
           requests:
             cpu: 10m
+      initContainers:
       - name: perf-data-init
         resources:
           limits:

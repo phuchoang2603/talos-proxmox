@@ -2834,12 +2834,6 @@ spec:
         - mountPath: /etc/db-ca
           name: db-ca
           readOnly: true
-      - name: perf-data-init
-        resources:
-          limits:
-            memory: 64Mi
-          requests:
-            cpu: 10m
       initContainers:
       - command:
         - /bin/sh
@@ -2847,6 +2841,11 @@ spec:
         - tar zxf /demo-perf-data/dev-validated-perf-data.tar.gz -C /shared
         image: busybox
         name: perf-data-init
+        resources:
+          limits:
+            memory: 64Mi
+          requests:
+            cpu: 10m
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
