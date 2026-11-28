@@ -15,6 +15,8 @@ on:
       - apps/components/gateway-api/**
       - apps/components/talos-ccm/**
       - .github/workflows/provision.yml
+      - devenv.nix
+      - devenv.lock
   push:
     branches: [main]
     paths: *provision-paths
@@ -57,20 +59,23 @@ jobs:
       PLAN_FLAGS: ${{ inputs.action == 'destroy' && '-destroy' || '' }}
     steps:
       - uses: actions/checkout@v7
-      - uses: dopplerhq/cli-action@v4
-      - uses: opentofu/setup-opentofu@v2
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v17
         with:
-          tofu_version: v1.13.10
-          tofu_wrapper: false
+          name: devenv
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: devenv-${{ runner.os }}-${{ hashFiles('devenv.lock', 'devenv.nix') }}
+          restore-prefixes-first-match: devenv-${{ runner.os }}-
+          gc-max-store-size-linux: 8G
+      - name: Install devenv
+        run: nix profile add nixpkgs#devenv
 
       - uses: google-github-actions/auth@v3
         if: env.TF_VAR_env == 'prod' && vars.CLOUD_PROVIDER == 'gcp'
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_CI_SERVICE_ACCOUNT }}
-
-      - uses: google-github-actions/setup-gcloud@v3
-        if: env.TF_VAR_env == 'prod' && vars.CLOUD_PROVIDER == 'gcp'
 
       - uses: aws-actions/configure-aws-credentials@v6
         if: env.TF_VAR_env == 'prod' && vars.CLOUD_PROVIDER == 'aws'
@@ -79,16 +84,19 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
 
       - name: Doppler credentials
-        run: |
-          pairs="HCP_TERRAFORM_TOKEN:TF_TOKEN_app_terraform_io"
-          if [ "$TF_VAR_env" = dev ]; then
-            pairs="$pairs TS_OAUTH_CLIENT_ID:TS_OAUTH_CLIENT_ID TS_OAUTH_SECRET:TS_OAUTH_SECRET"
-          fi
-          for pair in $pairs; do
-            v="$(doppler secrets get "${pair%%:*}" --plain)"
-            echo "::add-mask::${v}"
-            echo "${pair#*:}=${v}" >> "$GITHUB_ENV"
-          done
+        env:
+          RUN: |
+            pairs="HCP_TERRAFORM_TOKEN:TF_TOKEN_app_terraform_io"
+            if [ "$TF_VAR_env" = dev ]; then
+              pairs="$pairs TS_OAUTH_CLIENT_ID:TS_OAUTH_CLIENT_ID TS_OAUTH_SECRET:TS_OAUTH_SECRET"
+            fi
+            for pair in $pairs; do
+              v="$(doppler secrets get "${pair%%:*}" --plain)"
+              echo "::add-mask::${v}"
+              echo "${pair#*:}=${v}" >> "$GITHUB_ENV"
+            done
+        run: devenv shell -- bash -euo pipefail -c "$RUN"
+
       - uses: tailscale/github-action@v4
         if: env.TF_VAR_env == 'dev'
         with:
@@ -103,38 +111,41 @@ jobs:
           echo "TF_VAR_management_cidrs=$(jq -cn --arg cidr "${address}/32" '[$cidr]')" >> "$GITHUB_ENV"
 
       - name: Cluster plan
-        working-directory: terraform/cluster
         env:
-          TF_WORKSPACE: talos-cluster-${{ env.TF_VAR_env }}
-        run: |
-          tofu init -input=false
-          # shellcheck disable=SC2086
-          tofu plan -input=false -lock-timeout=5m -no-color ${PLAN_FLAGS} -var-file="env/${TF_VAR_env}/main.tfvars" -out=.planfile
+          RUN: |
+            export TF_WORKSPACE="talos-cluster-$TF_VAR_env"
+            cd terraform/cluster
+            tofu init -input=false
+            tofu plan -input=false -lock-timeout=5m -no-color $PLAN_FLAGS -var-file="env/$TF_VAR_env/main.tfvars" -out=.planfile
+        run: devenv shell -- bash -euo pipefail -c "$RUN"
 
       - name: Cluster apply
-        working-directory: terraform/cluster
         env:
-          TF_WORKSPACE: talos-cluster-${{ env.TF_VAR_env }}
-        run: tofu apply -input=false -lock-timeout=5m -auto-approve .planfile
+          RUN: |
+            export TF_WORKSPACE="talos-cluster-$TF_VAR_env"
+            tofu -chdir=terraform/cluster apply -input=false -lock-timeout=5m -auto-approve .planfile
+        run: devenv shell -- bash -euo pipefail -c "$RUN"
 
       - name: Reset platform state
         if: inputs.action == 'destroy'
-        working-directory: terraform/platform
         env:
-          TF_WORKSPACE: talos-platform-${{ env.TF_VAR_env }}
-        run: |
-          tofu init -input=false
-          tofu state list > .resources
-          if [ -s .resources ]; then
-            xargs -d '\n' tofu state rm < .resources
-          fi
+          RUN: |
+            export TF_WORKSPACE="talos-platform-$TF_VAR_env"
+            cd terraform/platform
+            tofu init -input=false
+            tofu state list > .resources
+            if [ -s .resources ]; then
+              xargs -d '\n' tofu state rm < .resources
+            fi
+        run: devenv shell -- bash -euo pipefail -c "$RUN"
 
       - name: Platform
         if: inputs.action != 'destroy'
-        working-directory: terraform/platform
         env:
-          TF_WORKSPACE: talos-platform-${{ env.TF_VAR_env }}
-        run: |
-          tofu init -input=false
-          tofu plan -input=false -lock-timeout=5m -no-color -out=.planfile
-          tofu apply -input=false -lock-timeout=5m -auto-approve .planfile
+          RUN: |
+            export TF_WORKSPACE="talos-platform-$TF_VAR_env"
+            cd terraform/platform
+            tofu init -input=false
+            tofu plan -input=false -lock-timeout=5m -no-color -out=.planfile
+            tofu apply -input=false -lock-timeout=5m -auto-approve .planfile
+        run: devenv shell -- bash -euo pipefail -c "$RUN"

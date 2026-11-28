@@ -15,8 +15,8 @@
 
   enterShell = ''
     unset TF_WORKSPACE
-    DOPPLER_TOKEN="$(doppler configure get token --plain 2>/dev/null)" && export DOPPLER_TOKEN || unset DOPPLER_TOKEN
-    GITHUB_TOKEN="$(gh auth token 2>/dev/null)" && export GITHUB_TOKEN || unset GITHUB_TOKEN
+    DOPPLER_TOKEN="''${DOPPLER_TOKEN:-$(doppler configure get token --plain 2>/dev/null)}" && [ -n "$DOPPLER_TOKEN" ] && export DOPPLER_TOKEN || unset DOPPLER_TOKEN
+    GITHUB_TOKEN="''${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}" && [ -n "$GITHUB_TOKEN" ] && export GITHUB_TOKEN || unset GITHUB_TOKEN
   '';
 
   packages = with pkgs; [
