@@ -14,7 +14,7 @@ Dev SHALL preserve its existing Proxmox inventory and local GPU. It SHALL provis
 - **THEN** they do not require AWS or GCP credentials and do not install Karpenter or Cluster Autoscaler
 
 ### Requirement: Preserved production baseline
-Prod SHALL use one fixed On-Demand `e2-standard-4` control-plane/workload VM and three initial On-Demand `e2-standard-4` workers in `us-central1-a`. Each machine SHALL provide 4 vCPU and 16 GiB RAM. Kubernetes SHALL remain v1.37.2 and Cluster Autoscaler SHALL use the matching 1.37 minor release with a pinned image digest.
+Prod SHALL use one fixed On-Demand `e2-standard-4` control-plane/workload VM and three initial On-Demand `e2-standard-4` workers in `us-central1-a`. Each machine SHALL provide 4 vCPU and 16 GiB RAM. Kubernetes SHALL remain v1.37.3 and Cluster Autoscaler SHALL use the matching 1.37 minor release with a pinned image digest.
 
 #### Scenario: Fresh deployment
 - **WHEN** prod is created from empty state

@@ -16,7 +16,7 @@ variable "gcp_billing_account" {
 
 variable "talos_version" {
   type    = string
-  default = "v1.14.5"
+  default = "v1.14.7"
 }
 
 variable "cloud_provider" {

@@ -34,7 +34,7 @@ resource "helm_release" "cluster_autoscaler" {
   lifecycle {
     precondition {
       condition     = can(regex(":v1\\.37\\.[0-9]+@sha256:[a-f0-9]{64}$", local.autoscaler_image))
-      error_message = "Set AUTOSCALER_IMAGE or cluster_autoscaler_image to a digest-pinned v1.37.x image compatible with Kubernetes v1.37.2 before deploying prod."
+      error_message = "Set AUTOSCALER_IMAGE or cluster_autoscaler_image to a digest-pinned v1.37.x image compatible with Kubernetes v1.37.3 before deploying prod."
     }
   }
   depends_on = [kubernetes_secret_v1.autoscaler, helm_release.talos_ccm]

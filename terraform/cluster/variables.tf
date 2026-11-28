@@ -24,13 +24,13 @@ variable "cloud_provider" {
 variable "talos_version" {
   description = "Talos Linux version (including v prefix)"
   type        = string
-  default     = "v1.14.5"
+  default     = "v1.14.7"
 }
 
 variable "kubernetes_version" {
   description = "Kubernetes version shipped with Talos (including v prefix)"
   type        = string
-  default     = "v1.37.2"
+  default     = "v1.37.3"
 }
 
 variable "management_cidrs" {

@@ -1,4 +1,4 @@
-kube_version=1.37.2
+kube_version=1.37.3
 
 each_chart() {
   local callback=$1 chart overlay cluster overlays

@@ -8,11 +8,11 @@ terraform {
     }
     google = {
       source  = "hashicorp/google"
-      version = "~> 7.0"
+      version = "~> 8.0"
     }
     doppler = {
       source  = "DopplerHQ/doppler"
-      version = "1.22.1"
+      version = "1.23.2"
     }
     github = {
       source  = "integrations/github"
@@ -32,11 +32,11 @@ terraform {
     }
     tfe = {
       source  = "hashicorp/tfe"
-      version = "0.82.0"
+      version = "0.84.0"
     }
     minio = {
       source  = "aminueza/minio"
-      version = "3.13.2"
+      version = "3.48.0"
     }
   }
 

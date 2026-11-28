@@ -2,10 +2,10 @@ terraform {
   required_version = "< 1.18.0"
   required_providers {
     talos   = { source = "siderolabs/talos", version = "0.12.0" }
-    doppler = { source = "DopplerHQ/doppler", version = "1.22.1" }
-    proxmox = { source = "bpg/proxmox", version = "0.118.1" }
+    doppler = { source = "DopplerHQ/doppler", version = "1.23.2" }
+    proxmox = { source = "bpg/proxmox", version = "0.124.0" }
     aws     = { source = "hashicorp/aws", version = "~> 6.0" }
-    google  = { source = "hashicorp/google", version = "~> 7.0" }
+    google  = { source = "hashicorp/google", version = "~> 8.0" }
   }
   cloud {
     hostname     = "app.terraform.io"
