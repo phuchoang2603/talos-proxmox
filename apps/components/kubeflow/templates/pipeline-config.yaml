@@ -1,4 +1,17 @@
 {{- if .Values.components.pipeline }}
+{{- $webIdentityEnv := list
+  (dict "name" "AWS_WEB_IDENTITY_TOKEN_FILE" "value" "/run/rustfs-token/token")
+  (dict "name" "AWS_ROLE_ARN" "value" "arn:aws:iam::000000000000:role/rustfs")
+  (dict "name" "AWS_ENDPOINT_URL_STS" "value" .Values.objectStorage.endpoint)
+  (dict "name" "AWS_REGION" "value" .Values.objectStorage.region)
+-}}
+{{- $tokenMount := dict "name" "rustfs-token" "mountPath" "/run/rustfs-token" "readOnly" true -}}
+{{- $podSpecPatch := dict
+  "volumes" (list (dict "name" "rustfs-token" "projected" (dict "sources" (list (dict "serviceAccountToken" (dict "audience" "sts.rustfs" "expirationSeconds" 3600 "path" "token"))))))
+  "containers" (list
+    (dict "name" "main" "env" $webIdentityEnv "volumeMounts" (list $tokenMount))
+    (dict "name" "wait" "env" $webIdentityEnv "volumeMounts" (list $tokenMount)))
+-}}
 apiVersion: v1
 data:
   defaultPipelineRoot: s3://{{ .Values.objectStorage.bucket }}/{{ .Values.objectStorage.artifactPrefix }}
@@ -10,11 +23,7 @@ data:
         region: {{ .Values.objectStorage.region }}
         forcePathStyle: {{ .Values.objectStorage.forcePathStyle }}
         credentials:
-          fromEnv: false
-          secretRef:
-            secretName: mlpipeline-minio-artifact
-            accessKeyKey: accesskey
-            secretKeyKey: secretkey
+          fromEnv: true
 kind: ConfigMap
 metadata:
   labels:
@@ -211,7 +220,7 @@ spec:
               key: secretkey
               name: mlpipeline-minio-artifact
         - name: COMPILED_PIPELINE_SPEC_PATCH
-          value: '{}'
+          value: {{ dict "podSpecPatch" ($podSpecPatch | toJson) | toJson | quote }}
         - name: DEFAULT_SECURITY_CONTEXT_RUN_AS_USER
           valueFrom:
             configMapKeyRef:

@@ -12,10 +12,5 @@ data:
       endpoint: {{ .Values.objectStorage.host }}:443
       bucket: {{ .Values.objectStorage.bucket | quote }}
       insecure: false
+      useSDKCreds: true
       keyFormat: "{{ .Values.objectStorage.artifactPrefix }}/private/{{`{{workflow.namespace}}`}}/{{`{{workflow.name}}`}}/{{`{{pod.name}}`}}"
-      accessKeySecret:
-        name: mlpipeline-minio-artifact
-        key: accesskey
-      secretKeySecret:
-        name: mlpipeline-minio-artifact
-        key: secretkey
