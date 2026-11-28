@@ -1,6 +1,6 @@
 # LLM and agent platform
 
-The platform pins KServe presets to v0.21.0, agentgateway to v1.7.0, kagent to 1.0.0-rc1, agentregistry to 0.4.0, and Agent Substrate and its podcertificate controller to 1.0.0-rc1. Talos is 1.14.5 and Kubernetes is 1.37.2. KEDA is pinned to 2.21.0 in `operators`; Kueue is not installed.
+The platform pins KServe presets to v0.21.0, agentgateway to v1.7.0, kagent to 1.0.1, agentregistry to 0.4.0, and Agent Substrate and its podcertificate controller to 1.0.1. Talos is 1.14.7 and Kubernetes is 1.37.3. KEDA is pinned to 2.21.1 in `operators`; Kueue is not installed.
 
 KServe's upstream `kserve-runtime-configs` chart contains the `kserve-config-llm-*` presets; `kserve-llmisvc-resources` contains controller resources. The Kubeflow component installs only the presets in `ml`, without another controller, serving runtimes, or GIE CRDs. Each agentgateway, kagent, and Substrate component includes its own pinned CRD chart. agentgateway starts after the existing inference CRDs and supplies GatewayClass `agentgateway`; application charts own Gateways, routes, and policies.
 
@@ -17,7 +17,7 @@ KServe's upstream `kserve-runtime-configs` chart contains the `kserve-config-llm
 
 The platform owns `llm` with Istio ambient and Pod Security enforce/audit/warn set to `restricted`, and `llm-agents` with privileged Pod Security and no ambient enrollment. Application charts own agents, Harnesses, WorkerPools and ScaledObjects in `llm-agents`. kagent watches `llm`, `llm-agents` and `kagent`; agentregistry watches `llm`. KServe presets remain in `ml`. No default WorkerPool, model, ModelConfig or built-in tool is installed.
 
-kagent resources use `api.kagent.dev/v1alpha3`; Substrate resources use `ate.dev/v1`. WorkerPools use `ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0-rc1`, the shared `gvisor-default` SandboxConfig, and both `kagent.dev/worker-pool-name` and `kagent.dev/worker-pool-namespace` discovery labels. Every runtime has positive CPU and memory limits (defaults: 250m CPU, 256 MiB). Atelet supplies node access and gVisor assets; a Kubernetes RuntimeClass is unnecessary. The WorkerPool scale subresource publishes its pod selector for KEDA.
+kagent resources use `api.kagent.dev/v1alpha3`; Substrate resources use `ate.dev/v1`. WorkerPools use `ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.1`, the shared `gvisor-default` SandboxConfig, and both `kagent.dev/worker-pool-name` and `kagent.dev/worker-pool-namespace` discovery labels. Every runtime has positive CPU and memory limits (defaults: 250m CPU, 256 MiB). Atelet supplies node access and gVisor assets; a Kubernetes RuntimeClass is unnecessary. The WorkerPool scale subresource publishes its pod selector for KEDA.
 
 The Substrate router permits a 30-second resume/parking budget with up to 1024 waiting requests. The wrapper derives its router configuration from the pinned dependency and changes only `substrateIngress.requestParking`; a pod-scoped admission policy selects that ConfigMap. Restart `deployment/atenet-router` in `ate-system` after initially enabling the override, and after changing the parking settings.
 
@@ -25,7 +25,7 @@ Actors egress through Substrate's per-actor policy enforcement and credential in
 
 kagent and Substrate share `ate-system/agent-runtime-postgres`, a single CNPG PostgreSQL instance with a 2 GiB PVC and separate owner/runtime logins, roles and schemas. Agentregistry keeps its separate database. Prod databases select On-Demand capacity. Substrate has no Valkey or RustFS deployment. Its snapshot identity can access only `substrate/` in the environment bucket. Application Harnesses set an `s3://` snapshot location under this prefix.
 
-The UIs use Cloudflare Tunnel and the existing Istio ingress with the shared OAuth2 Proxy in `auth` (7.15.5, chart 10.7.1). Dex login is restricted to the configured platform operator email. The underlying UI Services remain ClusterIP, and in-cluster registry clients continue using the registry Service directly. Browser sessions use the shared Kubeflow OIDC client with a callback on each UI host. Secure cookies are scoped to the matching UI hostname. The ingress always checks UI requests through the shared proxy, including requests with an Authorization header; the existing Kubeflow JWT policy continues protecting its routes.
+The UIs use Cloudflare Tunnel and the existing Istio ingress with the shared OAuth2 Proxy in `auth` (7.15.6, chart 10.7.4). Dex login is restricted to the configured platform operator email. The underlying UI Services remain ClusterIP, and in-cluster registry clients continue using the registry Service directly. Browser sessions use the shared Kubeflow OIDC client with a callback on each UI host. Secure cookies are scoped to the matching UI hostname. The ingress always checks UI requests through the shared proxy, including requests with an Authorization header; the existing Kubeflow JWT policy continues protecting its routes.
 
 | UI | Hostname |
 | --- | --- |

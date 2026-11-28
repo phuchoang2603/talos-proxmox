@@ -4,5 +4,5 @@ type: application
 version: 0.1.0
 dependencies:
   - name: substrate-podcert
-    version: 1.0.0-rc1
+    version: 1.0.1
     repository: oci://ghcr.io/kagent-dev/substrate/helm
