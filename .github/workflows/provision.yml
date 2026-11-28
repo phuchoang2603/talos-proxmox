@@ -56,11 +56,11 @@ jobs:
       PURGE_DATA: ${{ inputs.purge_data && 'true' || 'false' }}
       PLAN_FLAGS: ${{ inputs.action == 'destroy' && '-destroy' || '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dopplerhq/cli-action@v3
-      - uses: opentofu/setup-opentofu@v1
+      - uses: actions/checkout@v7
+      - uses: dopplerhq/cli-action@v4
+      - uses: opentofu/setup-opentofu@v2
         with:
-          tofu_version: v1.13.2
+          tofu_version: v1.13.10
           tofu_wrapper: false
 
       - uses: google-github-actions/auth@v3
@@ -72,7 +72,7 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v3
         if: env.TF_VAR_env == 'prod' && vars.CLOUD_PROVIDER == 'gcp'
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v6
         if: env.TF_VAR_env == 'prod' && vars.CLOUD_PROVIDER == 'aws'
         with:
           role-to-assume: ${{ vars.AWS_CI_ROLE_ARN }}
