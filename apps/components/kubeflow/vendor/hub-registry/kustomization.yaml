@@ -9,7 +9,28 @@ resources:
 patches:
 - path: resources.yaml
 - path: database-delete.yaml
+- path: delete.yaml
 - target:
     kind: Deployment
     name: model-registry-deployment
   path: database-cnpg.json
+- target:
+    kind: DestinationRule
+    name: model-registry-service
+  patch: |-
+    - {op: replace, path: /spec/host, value: model-registry-service.kubeflow.svc.cluster.local}
+- target:
+    kind: DestinationRule
+    name: model-registry-ui
+  patch: |-
+    - {op: replace, path: /spec/host, value: model-registry-ui-service.kubeflow.svc.cluster.local}
+- target:
+    kind: VirtualService
+    name: model-registry
+  patch: |-
+    - {op: replace, path: /spec/http/0/route/0/destination/host, value: model-registry-service.kubeflow.svc.cluster.local}
+- target:
+    kind: VirtualService
+    name: model-registry-ui
+  patch: |-
+    - {op: replace, path: /spec/http/0/route/0/destination/host, value: model-registry-ui-service.kubeflow.svc.cluster.local}

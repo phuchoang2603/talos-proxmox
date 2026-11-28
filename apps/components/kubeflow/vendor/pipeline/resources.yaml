@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-pipeline-ui
+  namespace: kubeflow
+spec:
+  template:
+    spec:
+      containers:
+      - name: ml-pipeline-ui
+        resources:
+          limits:
+            cpu: null
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: null
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-pipeline-persistenceagent
+  namespace: kubeflow
+spec:
+  template:
+    spec:
+      containers:
+      - name: ml-pipeline-persistenceagent
+        resources:
+          limits:
+            cpu: null
+            memory: 64Mi
+          requests:
+            cpu: 10m
+            memory: null
+      initContainers:
+      - name: wait-for-ml-pipeline
+        resources:
+          limits:
+            cpu: null
+            memory: 64Mi
+          requests:
+            cpu: 10m
+            memory: null
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-pipeline-scheduledworkflow
+  namespace: kubeflow
+spec:
+  template:
+    spec:
+      containers:
+      - name: ml-pipeline-scheduledworkflow
+        resources:
+          limits:
+            cpu: null
+            memory: 64Mi
+          requests:
+            cpu: 10m
+            memory: null
+      initContainers:
+      - name: wait-for-ml-pipeline
+        resources:
+          limits:
+            cpu: null
+            memory: 64Mi
+          requests:
+            cpu: 10m
+            memory: null
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-pipeline-viewer-crd
+  namespace: kubeflow
+spec:
+  template:
+    spec:
+      containers:
+      - name: ml-pipeline-viewer-crd
+        resources:
+          limits:
+            cpu: null
+            memory: 32Mi
+          requests:
+            cpu: 10m
+            memory: null

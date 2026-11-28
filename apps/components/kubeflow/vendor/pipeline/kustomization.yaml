@@ -21,6 +21,5 @@ images:
 
 patches:
   - path: delete.yaml
-  - path: apiserver.yaml
-  - path: config.yaml
   - path: ui.yaml
+  - path: resources.yaml

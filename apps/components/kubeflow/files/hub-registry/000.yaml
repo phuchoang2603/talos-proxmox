@@ -304,7 +304,7 @@ metadata:
   name: model-registry-service
   namespace: kubeflow
 spec:
-  host: model-registry-service.kubeflow-user-example-com.svc.cluster.local
+  host: model-registry-service.kubeflow.svc.cluster.local
   trafficPolicy:
     tls:
       mode: ISTIO_MUTUAL
@@ -317,7 +317,7 @@ metadata:
   name: model-registry-ui
   namespace: kubeflow
 spec:
-  host: model-registry-ui-service.kubeflow-user-example-com.svc.cluster.local
+  host: model-registry-ui-service.kubeflow.svc.cluster.local
   trafficPolicy:
     tls:
       mode: ISTIO_MUTUAL
@@ -338,7 +338,7 @@ spec:
         prefix: /api/model_registry/
     route:
     - destination:
-        host: model-registry-service.kubeflow-user-example-com.svc.cluster.local
+        host: model-registry-service.kubeflow.svc.cluster.local
         port:
           number: 8080
 ---
@@ -366,36 +366,9 @@ spec:
       uri: /
     route:
     - destination:
-        host: model-registry-ui-service.kubeflow-user-example-com.svc.cluster.local
+        host: model-registry-ui-service.kubeflow.svc.cluster.local
         port:
           number: 80
----
-apiVersion: security.istio.io/v1beta1
-kind: AuthorizationPolicy
-metadata:
-  name: model-registry-service
-  namespace: kubeflow
-spec:
-  action: ALLOW
-  rules:
-  - from:
-    - source:
-        principals:
-        - cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account
-  - from:
-    - source:
-        namespaces:
-        - kubeflow
-    when:
-    - key: request.headers[authorization]
-      values:
-      - '*'
-    - key: request.headers[kubeflow-userid]
-      notValues:
-      - '*'
-  selector:
-    matchLabels:
-      component: model-registry-server
 ---
 apiVersion: security.istio.io/v1beta1
 kind: AuthorizationPolicy
