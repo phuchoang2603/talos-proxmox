@@ -5,8 +5,8 @@ type: application
 version: 0.1.0
 dependencies:
   - name: openmetadata
-    version: 2.0.7
+    version: 2.1.1
     repository: https://helm.open-metadata.org/
   - name: opensearch
-    version: 2.39.0
+    version: 3.11.0
     repository: https://opensearch-project.github.io/helm-charts/
