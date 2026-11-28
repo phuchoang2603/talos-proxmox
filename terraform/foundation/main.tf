@@ -6,6 +6,9 @@ locals {
     prod = "Production"
   }
 
+  tenants                = yamldecode(file("${path.module}/../../apps/components/tenants/values.yaml")).tenants
+  platform_object_access = yamldecode(file("${path.module}/../../apps/components/tenants/platform-object-access.yaml"))
+
   consumer_projects = {
     marketplace = {
       project = "refurbished-marketplace"
