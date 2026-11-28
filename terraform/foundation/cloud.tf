@@ -38,13 +38,6 @@ resource "doppler_secret" "cloud_provider" {
   name    = "CLOUD_PROVIDER"
   value   = var.cloud_provider
 }
-resource "doppler_secret" "dev_object_bucket" {
-  project = doppler_project.this.name
-  config  = doppler_environment.this["dev"].slug
-  name    = "OBJECT_STORAGE_BUCKET"
-  value   = "platform-dev"
-}
-
 resource "doppler_secret" "dev_cloud_provider" {
   project = doppler_project.this.name
   config  = doppler_environment.this["dev"].slug

@@ -1,0 +1,60 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: substrate-rustfs-token
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  failurePolicy: Fail
+  reinvocationPolicy: IfNeeded
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: ate-system
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [pods]
+  matchConditions:
+    - name: objectstore-service-account
+      expression: object.spec.serviceAccountName in ['ate-api-server', 'atelet']
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              volumes: [Object.spec.volumes{
+                name: 'rustfs-token',
+                projected: Object.spec.volumes.projected{
+                  sources: [Object.spec.volumes.projected.sources{
+                    serviceAccountToken: Object.spec.volumes.projected.sources.serviceAccountToken{
+                      audience: 'sts.rustfs',
+                      expirationSeconds: 3600,
+                      path: 'token'
+                    }
+                  }]
+                }
+              }],
+              containers: object.spec.containers.filter(c, c.name == 'objectstore-plugin').map(c,
+                Object.spec.containers{
+                  name: c.name,
+                  volumeMounts: [Object.spec.containers.volumeMounts{
+                    name: 'rustfs-token',
+                    mountPath: '/run/rustfs-token',
+                    readOnly: true
+                  }]
+                }
+              )
+            }
+          }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: substrate-rustfs-token
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  policyName: substrate-rustfs-token

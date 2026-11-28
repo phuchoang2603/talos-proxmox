@@ -6,24 +6,18 @@ locals {
     prod = "Production"
   }
 
-  consumer_projects = {
-    marketplace = {
-      project = "refurbished-marketplace"
-      config  = { dev = "dev", prod = "prd" }
-    }
-    gateway = {
-      project = "payment-gateway-fraud-detection"
-      config  = { dev = "dev", prod = "prd" }
-    }
-  }
+  tenants                = yamldecode(file("${path.module}/../../apps/components/tenants/values.yaml")).tenants
+  platform_object_access = yamldecode(file("${path.module}/../../apps/components/tenants/platform-object-access.yaml"))
+
+  doppler_tenants = { for id, tenant in local.tenants : id => tenant.doppler if try(tenant.doppler, null) != null }
 
   consumer_tokens = merge([
-    for key, consumer in local.consumer_projects : {
+    for key, doppler in local.doppler_tenants : {
       for env in keys(local.environments) : "${key}-${env}" => {
         key          = key
         platform_env = env
-        project      = consumer.project
-        config       = consumer.config[env]
+        project      = doppler.project
+        config       = doppler.config[env]
       }
     }
   ]...)

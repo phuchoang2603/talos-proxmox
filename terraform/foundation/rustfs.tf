@@ -3,17 +3,25 @@ data "doppler_secrets" "platform_dev" {
   config  = doppler_environment.this["dev"].slug
 }
 
-data "doppler_secrets" "platform_prod" {
-  count   = var.cloud_provider == "proxmox" ? 0 : 1
-  project = local.doppler_project
-  config  = doppler_environment.this["prod"].slug
-}
-
 locals {
-  rustfs_consumers = {
-    substrate = "${path.module}/env/dev/minio-substrate-policy.json"
-    artifacts = "${path.module}/env/dev/minio-artifacts-policy.json"
-    gateway   = "${path.module}/env/dev/minio-gateway-policy.json"
+  bucket_arn = "arn:aws:s3:::${minio_s3_bucket.platform.bucket}"
+
+  object_actions = {
+    read = ["s3:GetObject"]
+    readwrite = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject",
+      "s3:AbortMultipartUpload",
+      "s3:ListMultipartUploadParts",
+      "s3:GetObjectTagging",
+      "s3:PutObjectTagging",
+    ]
+  }
+
+  workload_object_access = {
+    for entry in concat(flatten([for tenant in local.tenants : try(tenant.objectAccess, [])]), local.platform_object_access) :
+    "system:serviceaccount:${entry.namespace}:${entry.serviceAccount}" => entry
   }
 }
 
@@ -30,27 +38,28 @@ resource "minio_s3_bucket_versioning" "platform" {
   }
 }
 
-resource "minio_iam_policy" "consumer" {
-  for_each = local.rustfs_consumers
-  name     = "dev-${each.key}"
-  policy   = file(each.value)
-}
-
-resource "minio_iam_user" "consumer" {
-  for_each      = local.rustfs_consumers
-  name          = "dev-${each.key}"
-  force_destroy = true
-}
-
-resource "minio_iam_user_policy_attachment" "consumer" {
-  for_each    = local.rustfs_consumers
-  user_name   = minio_iam_user.consumer[each.key].name
-  policy_name = minio_iam_policy.consumer[each.key].name
-}
-
-resource "minio_iam_service_account" "consumer" {
-  for_each    = local.rustfs_consumers
-  target_user = minio_iam_user.consumer[each.key].name
-  policy      = file(each.value)
-  depends_on  = [minio_iam_user_policy_attachment.consumer]
+resource "minio_iam_policy" "workload" {
+  for_each = local.workload_object_access
+  name     = each.key
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["s3:GetBucketLocation"]
+        Resource = [local.bucket_arn]
+      },
+      {
+        Effect    = "Allow"
+        Action    = ["s3:ListBucket", "s3:ListBucketMultipartUploads"]
+        Resource  = [local.bucket_arn]
+        Condition = { StringLike = { "s3:prefix" = flatten([for p in each.value.prefixes : [trimsuffix(p, "/"), "${trimsuffix(p, "/")}/*"]]) } }
+      },
+      {
+        Effect   = "Allow"
+        Action   = local.object_actions[each.value.mode]
+        Resource = [for p in each.value.prefixes : "${local.bucket_arn}/${p}*"]
+      },
+    ]
+  })
 }
