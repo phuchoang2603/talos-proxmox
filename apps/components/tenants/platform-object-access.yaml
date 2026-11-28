@@ -2,6 +2,10 @@
   serviceAccount: pipeline-runner
   prefixes: [artifacts/]
   mode: readwrite
+- namespace: kubeflow
+  serviceAccount: ml-pipeline
+  prefixes: [artifacts/]
+  mode: read
 - namespace: ate-system
   serviceAccount: ate-api-server
   prefixes: [substrate/]

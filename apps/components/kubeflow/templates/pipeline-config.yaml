@@ -209,16 +209,15 @@ spec:
               key: dbCredentialProviderSettings
               name: pipeline-install-config
               optional: true
+        # NOTE: empty values override the image config.json default keys, so the AWS SDK falls back to web identity.
         - name: OBJECTSTORECONFIG_ACCESSKEY
-          valueFrom:
-            secretKeyRef:
-              key: accesskey
-              name: mlpipeline-minio-artifact
+          value: ""
         - name: OBJECTSTORECONFIG_SECRETACCESSKEY
-          valueFrom:
-            secretKeyRef:
-              key: secretkey
-              name: mlpipeline-minio-artifact
+          value: ""
+        {{- range $webIdentityEnv }}
+        - name: {{ .name }}
+          value: {{ .value | quote }}
+        {{- end }}
         - name: COMPILED_PIPELINE_SPEC_PATCH
           value: {{ dict "podSpecPatch" ($podSpecPatch | toJson) | toJson | quote }}
         - name: DEFAULT_SECURITY_CONTEXT_RUN_AS_USER
@@ -337,6 +336,9 @@ spec:
         - mountPath: /etc/mlflow-tracking-ca
           name: mlflow-tracking-ca
           readOnly: true
+        - mountPath: /run/rustfs-token
+          name: rustfs-token
+          readOnly: true
       initContainers:
       - args:
         - |
@@ -403,5 +405,12 @@ spec:
           name: mlflow-tracking-ca
           optional: true
         name: mlflow-tracking-ca
+      - name: rustfs-token
+        projected:
+          sources:
+          - serviceAccountToken:
+              audience: sts.rustfs
+              expirationSeconds: 3600
+              path: token
 
 {{- end }}

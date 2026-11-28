@@ -7,7 +7,7 @@ The motivation is in proposal.md (Why). These facts shape the design:
 - **RustFS STS:** RustFS 1.0.x answers `AssumeRoleWithWebIdentity` at `minio.home.phuchoang.sbs`. Its OpenID provider settings are the `RUSTFS_IDENTITY_OPENID_*` environment variables. `CLAIM_NAME` and `CLAIM_PREFIX` map a token claim value onto a policy name (`crates/iam/src/federation/mapper.rs`).
 - **Service-account issuer:** the dev issuer is `https://kubernetes.default.svc.cluster.local`, which nothing outside the cluster can resolve. Its JWKS is at `https://10.69.12.11:6443/openid/v1/jwks`, behind the cluster CA.
 - **Doppler:** the `talos-proxmox` dev config has 61 keys. The gateway has 56 and the marketplace 15. Of those, the externally originated ones are Cloudflare, Proxmox, Tailscale, HCP, the RustFS root, the Dex login password, `GATEWAY_INTEGRATIONS_JSON`, and the OpenTofu outputs (kubeconfig, talosconfig). Everything else is internal: database, Redis and ClickHouse passwords, salts, cookie and signing keys, CA pools, OIDC client secrets for in-cluster clients, and LLM gateway API keys.
-- **ESO** chart `2.14.0` supports generators (`Password`, `ClusterGenerator`), `PushSecret`, and the `kubernetes` provider.
+- **ESO** chart `2.15.0` supports generators (`Password`, `ClusterGenerator`), `PushSecret`, and the `kubernetes` provider.
 - **Prod** is retired. Dev was rebuilt on 2026-11-27.
 
 ## Goals / Non-Goals
@@ -166,18 +166,18 @@ Checked on 2026-11-27 against upstream source, docs and POMs. **Verified** means
 
 | Client | Pinned version | Web identity from token file | Custom STS endpoint | Requires `AWS_ROLE_ARN` | Refreshes before expiry | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| Spark 4.0.x (S3A, Hadoop 3.4.1, SDK v2 2.25.53) | Runtime not pinned here. Operator chart `spark-kubernetes-operator` 1.8.0 (`apps/components/spark-operator/Chart.yaml`) | Needs explicit `fs.s3a.aws.credentials.provider` | No. SDK predates `AWS_ENDPOINT_URL_STS` (2.28.1) | Yes (SDK reads it) | Yes, 5 min prefetch | **Fails** |
+| Spark 4.0.x (S3A, Hadoop 3.4.1, SDK v2 2.25.53) | Runtime not pinned here. Operator chart `spark-kubernetes-operator` 1.9.0 (`apps/components/spark-operator/Chart.yaml`) | Needs explicit `fs.s3a.aws.credentials.provider` | No. SDK predates `AWS_ENDPOINT_URL_STS` (2.28.1) | Yes (SDK reads it) | Yes, 5 min prefetch | **Fails** |
 | Spark 4.1.x (S3A, Hadoop 3.4.2, SDK v2 2.29.52) | Same as above | Needs explicit provider | Yes via `AWS_ENDPOINT_URL_STS` (SDK ≥ 2.28.1). Unverified at runtime | Yes | Yes, 5 min prefetch | Passes, unverified at runtime |
 | Flink 1.16 (`flink-s3-fs-hadoop`, AWS SDK v1) | Runtime not pinned here. Operator chart 1.16.1 (`apps/components/flink-operator/values.yaml`) | Unverified | **No.** SDK v1 has no service endpoint env var | Unverified | Unverified | **Fails** |
 | Flink 2.3 (`flink-s3-fs-native`, SDK v2 2.41.34) | Runtime not pinned here | Via `DefaultCredentialsProvider`. Not documented for web identity | Yes via SDK ≥ 2.28.1. Unverified at runtime | Yes | Yes, SDK default | Passes, unverified at runtime |
 | Iceberg (REST clients, `S3FileIO`) | Iceberg 1.12.0, latest stable, 2026-09-30 | Via SDK v2 default chain | Unverified. No Iceberg STS endpoint setting found | Unverified | Unverified | Unverified |
 | ClickHouse S3 disk | Server version not pinned here. Operator `altinity-clickhouse-operator` 0.27.4 (`apps/components/clickhouse-operator/Chart.yaml`) | Yes, with `use_environment_credentials` | Fixed in 26.11.1.884 (PR #126761). Earlier versions ignore `AWS_ENDPOINT_URL_STS` | Yes | Unverified | **Fails before 26.11.1.884** |
 | KFP API server, driver, launcher (Go SDK v2) | KFP `appVersion` 2.17.1 (`apps/components/kubeflow/templates/pipeline-config.yaml`). Target Kubeflow 26.10.0 | Yes, `fromEnv: true` uses the default chain | Yes via `AWS_ENDPOINT_URL_STS`. Verified | Read from env (`AWS_ROLE_ARN`). Verified | Cache refreshes at expiry (`ExpiryWindow` 0). Web-identity window unverified | Passes, with unverified items |
-| KFP UI artifact proxy | Same as above | Unverified (Node S3 path not found) | Unverified | Unverified | Unverified | Unverified |
+| KFP UI artifact proxy | Same as above | Only for AWS S3 hostnames (`isAWSS3Endpoint` in `frontend/server/minio-helper.ts`). Other endpoints need static keys | No | Not used | Not used | **Fails** for RustFS. The UI has no key, so RustFS artifact previews are unavailable |
 | Langfuse | Not deployed. Latest stable `v4.88.0`, 2026-11-26 | Unverified. Event-upload keys are optional and the blob allow-list mentions web identity | Unverified. No Langfuse STS setting found | Unverified | Unverified | Unverified |
-| OpenMetadata | Chart 2.0.7, image 2.19.5 (`apps/components/openmetadata/values.yaml`) | Unverified | Unverified | Unverified | Unverified | Unverified |
+| OpenMetadata | Chart 2.1.1, app 2.1.1, OpenSearch 3.10.1 (`apps/components/openmetadata/Chart.yaml`) | Unverified | Unverified | Unverified | Unverified | Unverified |
 | Polaris (server identity) | Not deployed. Latest stable 1.9.0, 2026-11-14. AWS SDK v2 2.57.11 | Yes, standard SDK chain. IRSA documented | Yes, per-storage `stsEndpoint` | Unverified | Unverified | Passes for server identity |
-| Substrate | Chart `substrate` 1.0.0-rc1 (`apps/components/substrate/Chart.lock`) | Not found. Repo passes static `AWS_ACCESS_KEY_ID` (`apps/components/substrate/values.yaml`) | Not found | Not found | Not found | **Not confirmed** |
+| Substrate | Chart `substrate` 1.0.1 (`apps/components/substrate/Chart.lock`) | Not found. Repo passes static `AWS_ACCESS_KEY_ID` (`apps/components/substrate/values.yaml`) | Not found | Not found | Not found | **Not confirmed** |
 
 Notes:
 - **Spark and Flink:** Hadoop 3.4.1 pins SDK 2.24.6 in its POM (`hadoop-project/pom.xml`). Hadoop 3.4.2 pins 2.29.52. Hadoop 3.5.0 pins 2.35.4. HADOOP-19535 landed in 3.5.0 and is not in 3.4.x ([Jira](https://issues.apache.org/jira/browse/HADOOP-19535)). Flink 1.16's plugin uses Hadoop shaded and SDK v1 ([POM](https://raw.githubusercontent.com/apache/flink/release-1.16/flink-filesystems/flink-s3-fs-hadoop/pom.xml)).
@@ -187,4 +187,4 @@ Notes:
 - **Polaris:** The server uses the standard SDK chain. It takes a per-storage `stsEndpoint` ([1.9.0 docs](https://polaris.apache.org/releases/1.9.0/configuration/configuring-polaris-for-production/configuring-aws-s3-cloud-storage-specific/)). SDK version is from [libs.versions.toml](https://raw.githubusercontent.com/apache/polaris/apache-polaris-1.9.0/gradle/libs.versions.toml).
 - **Langfuse:** Event-upload keys are optional, and the blob allow-list notes that web-identity S3 exports call STS through the same host check ([env.ts](https://raw.githubusercontent.com/langfuse/langfuse/main/packages/shared/src/env.ts)). The [blob-storage docs](https://langfuse.com/self-hosting/deployment/infrastructure/blobstorage) describe IAM-role access without naming a web-identity token file.
 - **Substrate:** The values grep found `storageBackend: s3` and no web-identity or STS key. The repo's values pass static keys.
-- **Not confirmed:** The KFP UI proxy source, OpenMetadata's S3 path and the Iceberg SDK version need a direct read at the pinned version.
+- **Not confirmed:** OpenMetadata's S3 path and the Iceberg SDK version need a direct read at the pinned version.

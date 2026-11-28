@@ -8,6 +8,11 @@ spec:
     spec:
       containers:
         - name: ml-pipeline-ui
+          env:
+            - name: MINIO_ACCESS_KEY
+              $patch: delete
+            - name: MINIO_SECRET_KEY
+              $patch: delete
           livenessProbe:
             periodSeconds: 10
             timeoutSeconds: 10
