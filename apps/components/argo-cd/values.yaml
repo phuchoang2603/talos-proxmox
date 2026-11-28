@@ -1,4 +1,7 @@
 argo-cd:
+  global:
+    networkPolicy:
+      create: false
   dex:
     enabled: false
   notifications:
