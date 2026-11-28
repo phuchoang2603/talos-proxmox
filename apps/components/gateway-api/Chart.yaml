@@ -4,8 +4,8 @@ description: Gateway API CRDs from a vendored, pinned chart archive
 type: application
 version: 0.2.0
 annotations:
-  upstream-url: https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.5.1/experimental-install.yaml
-  upstream-sha256: 64ec76609a6ac885e0405dea79ca509c229fa019d342f0857aa8b6bdc8b8ba92
+  upstream-url: https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/experimental-install.yaml
+  upstream-sha256: e6d2d3407717f54b579b22ad4d164b6863895b3524f21250b0da0c1ff9a05d53
 dependencies:
   - name: gateway-api-crds
-    version: 1.5.1
+    version: 1.7.0

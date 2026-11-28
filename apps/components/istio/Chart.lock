@@ -1,18 +1,18 @@
 dependencies:
 - name: base
-  repository: https://istio-release.storage.googleapis.com/charts
-  version: 1.30.7
+  repository: https://blob.istio.io/istio-release/charts
+  version: 1.32.0
 - name: istiod
-  repository: https://istio-release.storage.googleapis.com/charts
-  version: 1.30.7
+  repository: https://blob.istio.io/istio-release/charts
+  version: 1.32.0
 - name: cni
-  repository: https://istio-release.storage.googleapis.com/charts
-  version: 1.30.7
+  repository: https://blob.istio.io/istio-release/charts
+  version: 1.32.0
 - name: ztunnel
-  repository: https://istio-release.storage.googleapis.com/charts
-  version: 1.30.7
+  repository: https://blob.istio.io/istio-release/charts
+  version: 1.32.0
 - name: gateway
-  repository: https://istio-release.storage.googleapis.com/charts
-  version: 1.30.7
-digest: sha256:aafea4882caac661c7c63f94e437744c20124e0497a443390003a5e0d7b6dd67
-generated: "2026-10-22T15:40:52.090829539Z"
+  repository: https://blob.istio.io/istio-release/charts
+  version: 1.32.0
+digest: sha256:e63c12c3f801e58de10b34e4aaa585a44afb39feb626fd7293675ab53eabd170
+generated: "2026-11-28T00:37:33.199351074-05:00"

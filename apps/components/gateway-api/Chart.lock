@@ -1,6 +1,6 @@
 dependencies:
 - name: gateway-api-crds
   repository: ""
-  version: 1.5.1
-digest: sha256:2d4cc2dd6a35a5458650b5e76cc03f447bb79d750c16850b41d06f02c060a12b
-generated: "2026-10-06T03:40:38.535151081-04:00"
+  version: 1.7.0
+digest: sha256:0f6aed16155069295aa7d42bea981b1d0231bc21018135b242e0e019d1c275ba
+generated: "2026-11-28T00:37:22.400013881-05:00"
