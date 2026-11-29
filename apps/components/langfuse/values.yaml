@@ -35,7 +35,7 @@ langfuse:
         secretKeyRef: {name: langfuse-nextauth-secret, key: password}
     features:
       telemetryEnabled: false
-      signUpDisabled: true
+      signUpDisabled: false
     auth:
       disableUsernamePassword: true
       providers:
