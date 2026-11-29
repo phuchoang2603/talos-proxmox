@@ -6,6 +6,23 @@
 {{- range $ns := .namespaces }}
 ---
 {{ include "tenants.kubernetesStore" (dict "name" "polaris" "namespace" $ns "remoteNamespace" "polaris" "serviceAccount" (printf "%s-polaris-reader" $id)) }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ printf "polaris-%s" $id }}
+  namespace: {{ $ns }}
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: polaris
+  target:
+    name: {{ printf "polaris-%s" $id }}
+    creationPolicy: Owner
+  dataFrom:
+    - extract:
+        key: {{ printf "polaris-%s" $id }}
 {{- end }}
 {{- end }}
 {{- end }}
