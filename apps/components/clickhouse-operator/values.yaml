@@ -1,6 +1,6 @@
 altinity-clickhouse-operator:
   fullnameOverride: clickhouse-operator
-  watchNamespaces: [gateway-data]
+  watchNamespaces: [gateway-data, langfuse]
   secret:
     create: false
   operator:
