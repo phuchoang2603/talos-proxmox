@@ -79,6 +79,16 @@ openmetadata:
     timeoutSeconds: 5
   readinessProbe:
     timeoutSeconds: 5
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
   resources:
     requests: {cpu: 100m, memory: 2Gi}
     limits: {memory: 2Gi}
@@ -87,13 +97,31 @@ openmetadata:
       value: -Xms512m -Xmx1536m
     - name: CUSTOM_OIDC_AUTHENTICATION_PROVIDER_NAME
       value: Dex
+    - name: AWS_WEB_IDENTITY_TOKEN_FILE
+      value: /run/rustfs-token/token
+    - name: AWS_ROLE_ARN
+      value: arn:aws:iam::000000000000:role/rustfs
+    - name: AWS_ENDPOINT_URL_STS
+      value: https://minio.home.phuchoang.sbs
+    - name: AWS_REGION
+      value: us-east-1
   extraVolumes:
     - name: signing-keys
       secret:
         secretName: openmetadata-signing-keys
+    - name: rustfs-token
+      projected:
+        sources:
+          - serviceAccountToken:
+              audience: sts.rustfs
+              expirationSeconds: 3600
+              path: token
   extraVolumeMounts:
     - name: signing-keys
       mountPath: /etc/openmetadata/keys
+      readOnly: true
+    - name: rustfs-token
+      mountPath: /run/rustfs-token
       readOnly: true
 
 opensearch:
@@ -112,6 +140,17 @@ opensearch:
     size: 20Gi
   sysctlInit:
     enabled: false
+  podSecurityContext:
+    fsGroup: 1000
+    runAsUser: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
   config:
     opensearch.yml: |
       cluster.name: openmetadata

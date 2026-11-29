@@ -10,6 +10,8 @@ spec:
   ingress:
     - from:
         - podSelector: {}
+        - ipBlock:
+            cidr: 169.254.7.127/32
     - from:
         - namespaceSelector:
             matchLabels:
@@ -23,7 +25,7 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: llm
+              kubernetes.io/metadata.name: gateway-llm
       ports:
         - {port: 8585, protocol: TCP}
 ---
@@ -47,5 +49,7 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: operators
+        - ipBlock:
+            cidr: 169.254.7.127/32
       ports:
         - {port: 8000, protocol: TCP}
