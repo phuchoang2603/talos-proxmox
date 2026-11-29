@@ -133,8 +133,12 @@ opensearch:
   resources:
     requests: {cpu: 50m, memory: 2Gi}
     limits: {memory: 2Gi}
+  initResources:
+    requests: {cpu: 10m}
+    limits: {memory: 64Mi}
   persistence:
     enabled: true
+    enableInitChown: false
     imageTag: "1.37.0"
     storageClass: local-path
     size: 20Gi
