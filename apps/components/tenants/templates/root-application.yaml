@@ -16,6 +16,7 @@ spec:
     helm:
       valueFiles:
         - {{ printf "values-%s.yaml" $.Values.cluster }}
+        - release.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: {{ $id }}
