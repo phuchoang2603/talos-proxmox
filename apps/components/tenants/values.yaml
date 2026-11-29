@@ -92,6 +92,8 @@ tenants:
         rateLimit: {requestsPerMinute: 600, burst: 20, tokensPerMinute: 60000}
     catalog:
       namespaces: [gateway-data, gateway-ml, gateway-llm]
+    secretShares:
+      - {from: gateway-data, to: gateway-llm, secrets: [clickhouse-openmetadata]}
     langfuse:
       project: gateway
       namespace: gateway-llm
