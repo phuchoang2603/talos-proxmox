@@ -145,6 +145,36 @@ components:
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
+  llm-gateway:
+    path: apps/components/llm-gateway
+    namespace: llm-gateway
+    syncWave: "3"
+    releaseName: llm-gateway
+    clusters: [dev]
+    managedNamespaceMetadata:
+      labels:
+        istio.io/dataplane-mode: ambient
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted
+    valueFilesByCluster:
+      dev:
+        - environments/dev/values.yaml
+  models:
+    path: apps/components/models
+    namespace: models
+    syncWave: "3"
+    releaseName: models
+    clusters: [dev]
+    managedNamespaceMetadata:
+      labels:
+        istio.io/dataplane-mode: ambient
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted
+    valueFilesByCluster:
+      dev:
+        - environments/dev/values.yaml
   openmetadata:
     path: apps/components/openmetadata
     namespace: openmetadata
