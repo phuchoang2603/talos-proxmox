@@ -55,8 +55,8 @@ The source of truth is [`apps/argocd/platform/values.yaml`](../../apps/argocd/pl
 | -1 | Metrics-server and shared Argo Workflows with the environment's data-workflow lifecycle guard | dev, prod |
 | 0 | local-path (dev) or GCE PD CSI (prod), auth, Spark operator, cert-manager, CNPG, Strimzi, Redis operator | dev, prod |
 | 1 | GPU operator, NVIDIA DRA | dev, prod |
-| 1 | Flink operator, Iceberg catalog, StarRocks and observability | dev, prod |
-| 2 | Kubeflow and ML storage credentials, Cloudflare operator and tunnel | dev, prod |
+| 1 | Flink operator and observability | dev, prod |
+| 2 | Kubeflow and ML storage credentials, Polaris, Cloudflare operator and tunnel | dev, prod |
 | 3 | OpenMetadata | dev, prod |
 
 Both environments run independent telemetry components and have no dependency on each other.
@@ -145,4 +145,4 @@ helm template platform apps/argocd/platform \
 
 For deployment status and UI addresses, use [cluster access](../operations/cluster-access.md).
 
-Both environments use `data` for Iceberg, OpenMetadata, StarRocks and Spark/Flink jobs, `ml` for Kubeflow/KServe and ML workloads, and `operators` for shared controllers, Argo Workflows and storage provisioners. Knative Serving/Eventing and Istio retain their upstream namespaces; auth, Argo CD, observability and Kubernetes system namespaces remain separate. Downstream applications create Spark/Flink jobs and their credentials in the platform-owned `data` namespace; both operators watch `data`.
+Both environments run Polaris in `polaris` and OpenMetadata in `openmetadata`, `ml` for Kubeflow/KServe and ML workloads, and `operators` for shared controllers, Argo Workflows and storage provisioners. Knative Serving/Eventing and Istio retain their upstream namespaces; auth, Argo CD, observability and Kubernetes system namespaces remain separate. Downstream applications create Spark/Flink jobs and their credentials in their tenant namespaces; the Spark operator watches `gateway-data` and `gateway-ml`, and the ClickHouse operator watches `gateway-data`.
