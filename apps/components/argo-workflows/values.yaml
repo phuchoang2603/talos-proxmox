@@ -6,6 +6,7 @@ argo-workflows:
     workflowNamespaces:
       - gateway-ml
       - gateway-data
+      - gateway-llm
     resources:
       requests:
         cpu: 25m
