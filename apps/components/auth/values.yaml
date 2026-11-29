@@ -4,6 +4,12 @@ dex:
   configSecret:
     create: false
     name: dex-config
+  envVars:
+    - name: DEX_LANGFUSE_CLIENT_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: dex-langfuse-client
+          key: client-secret
   resources:
     requests:
       cpu: 10m
@@ -67,6 +73,7 @@ identity:
   argocdRedirectURI: https://argocd.phuchoang.sbs/auth/callback
   workflowsRedirectURI: https://workflows.phuchoang.sbs/oauth2/callback
   openmetadataRedirectURI: https://openmetadata.phuchoang.sbs/callback
+  langfuseRedirectURI: https://langfuse.phuchoang.sbs/api/auth/callback/custom
 
 tunnel:
   clusterTunnel: talos-proxmox
