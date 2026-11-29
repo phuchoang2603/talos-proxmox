@@ -6766,36 +6766,6 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   labels:
-    app.kubernetes.io/component: dashboard
-    app.kubernetes.io/managed-by: kustomize
-    app.kubernetes.io/name: centraldashboard
-    app.kubernetes.io/part-of: kubeflow-dashboard
-  name: dashboard
-  namespace: kubeflow
-spec:
-  ingress:
-  - from:
-    - namespaceSelector:
-        matchExpressions:
-        - key: kubernetes.io/metadata.name
-          operator: In
-          values:
-          - istio-system
-    - podSelector: {}
-  podSelector:
-    matchLabels:
-      app: kubeflow-dashboard
-      app.kubernetes.io/component: dashboard
-      app.kubernetes.io/managed-by: kustomize
-      app.kubernetes.io/name: centraldashboard
-      app.kubernetes.io/part-of: kubeflow-dashboard
-  policyTypes:
-  - Ingress
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: poddefaults-webhook
     app.kubernetes.io/part-of: kubeflow-dashboard
@@ -6813,43 +6783,6 @@ spec:
       app.kubernetes.io/component: poddefaults
       app.kubernetes.io/managed-by: kustomize
       app.kubernetes.io/name: poddefaults-webhook
-      app.kubernetes.io/part-of: kubeflow-dashboard
-  policyTypes:
-  - Ingress
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  labels:
-    app.kubernetes.io/managed-by: kustomize
-    app.kubernetes.io/name: profile-controller
-    app.kubernetes.io/part-of: kubeflow-dashboard
-  name: profiles-kfam
-  namespace: kubeflow
-spec:
-  ingress:
-  - from:
-    - namespaceSelector:
-        matchExpressions:
-        - key: kubernetes.io/metadata.name
-          operator: In
-          values:
-          - istio-system
-    - namespaceSelector:
-        matchExpressions:
-        - key: kubernetes.io/metadata.name
-          operator: In
-          values:
-          - kubeflow
-    ports:
-    - port: http-kfam
-      protocol: TCP
-  podSelector:
-    matchLabels:
-      app: profile-controller
-      app.kubernetes.io/component: controller-manager
-      app.kubernetes.io/managed-by: kustomize
-      app.kubernetes.io/name: profile-controller
       app.kubernetes.io/part-of: kubeflow-dashboard
   policyTypes:
   - Ingress
