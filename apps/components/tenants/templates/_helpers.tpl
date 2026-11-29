@@ -17,7 +17,7 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: [secrets]
-    resourceNames: [{{ .secret | quote }}]
+    resourceNames: {{ toJson .secrets }}
     verbs: [get]
 ---
 apiVersion: rbac.authorization.k8s.io/v1

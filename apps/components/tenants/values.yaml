@@ -1,5 +1,6 @@
 platformServices:
   langfuse: false
+  polaris: false
 
 resourceQuota:
   hard:
