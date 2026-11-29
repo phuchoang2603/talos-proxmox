@@ -1,9 +1,7 @@
 apiVersion: trust.cert-manager.io/v1alpha1
 kind: Bundle
 metadata:
-  name: kubernetes-origin-ca
-  annotations:
-    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+  name: {{ .Values.originCaPool }}
 spec:
   sources:
     - configMap:
@@ -14,4 +12,4 @@ spec:
       key: tls.crt
     namespaceSelector:
       matchLabels:
-        kubernetes.io/metadata.name: operators
+        kubernetes.io/metadata.name: {{ .Release.Namespace }}
