@@ -8,9 +8,7 @@ gateway:
     public: 8081
     screen: 8082
 jwt:
-  issuer: https://oidc-dev.phuchoang.sbs
   audience: llm-gateway
-  jwksUrl: https://kubernetes.default.svc/openid/v1/jwks
 publicApi:
   clusterTunnel: talos-proxmox
   requestsPerMinute: 120

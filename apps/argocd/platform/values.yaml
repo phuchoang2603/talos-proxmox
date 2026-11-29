@@ -151,6 +151,11 @@ components:
     syncWave: "3"
     releaseName: llm-gateway
     clusters: [dev]
+    valueFilesByCluster:
+      dev:
+        - environments/dev/values.yaml
+      prod:
+        - environments/prod/values.yaml
     managedNamespaceMetadata:
       labels:
         istio.io/dataplane-mode: ambient
