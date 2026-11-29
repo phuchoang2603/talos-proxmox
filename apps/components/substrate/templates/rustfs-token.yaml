@@ -21,13 +21,21 @@ spec:
       expression: object.spec.serviceAccountName in ['ate-api-server', 'atelet']
     - name: objectstore-plugin-sidecar
       expression: has(object.spec.initContainers) && object.spec.initContainers.exists(c, c.name == 'objectstore-plugin')
+    - name: rustfs-token-missing
+      expression: "!object.spec.volumes.exists(v, v.name == 'rustfs-token')"
+  variables:
+    - name: plugin
+      expression: "'/spec/initContainers/' + string(object.spec.initContainers.map(c, c.name).indexOf('objectstore-plugin'))"
   mutations:
-    - patchType: ApplyConfiguration
-      applyConfiguration:
+    # NOTE: projected.sources is an atomic list, which an ApplyConfiguration patch may not set.
+    - patchType: JSONPatch
+      jsonPatch:
         expression: >-
-          Object{
-            spec: Object.spec{
-              volumes: [Object.spec.volumes{
+          [
+            JSONPatch{
+              op: 'add',
+              path: '/spec/volumes/-',
+              value: Object.spec.volumes{
                 name: 'rustfs-token',
                 projected: Object.spec.volumes.projected{
                   sources: [Object.spec.volumes.projected.sources{
@@ -38,19 +46,18 @@ spec:
                     }
                   }]
                 }
-              }],
-              initContainers: object.spec.initContainers.filter(c, c.name == 'objectstore-plugin').map(c,
-                Object.spec.initContainers{
-                  name: c.name,
-                  volumeMounts: [Object.spec.initContainers.volumeMounts{
-                    name: 'rustfs-token',
-                    mountPath: '/run/rustfs-token',
-                    readOnly: true
-                  }]
-                }
-              )
+              }
+            },
+            JSONPatch{
+              op: 'add',
+              path: variables.plugin + '/volumeMounts/-',
+              value: Object.spec.initContainers.volumeMounts{
+                name: 'rustfs-token',
+                mountPath: '/run/rustfs-token',
+                readOnly: true
+              }
             }
-          }
+          ]
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: MutatingAdmissionPolicyBinding
