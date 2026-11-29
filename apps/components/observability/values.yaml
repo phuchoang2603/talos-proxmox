@@ -86,6 +86,7 @@ victoria-metrics-k8s-stack:
           foldersFromFilesStructure: true
       datasources:
         searchNamespace: ALL
+        resource: both
     admin:
       existingSecret: grafana-admin
       userKey: admin-user
