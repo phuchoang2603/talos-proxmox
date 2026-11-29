@@ -11,3 +11,7 @@ patches:
     kind: Deployment
     name: katib-db-manager
   path: database-cnpg.json
+- target:
+    kind: Deployment
+    name: katib-ui
+  path: ambient.json
