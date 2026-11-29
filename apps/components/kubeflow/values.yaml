@@ -38,9 +38,6 @@ gpuTraining:
     nvidia.com/gpu.present: 'true'
   tolerations: []
 
-ambientWaypoint:
-  enabled: true
-
 databaseStorage:
   pipelines: 35Gi
   katib: 10Gi
