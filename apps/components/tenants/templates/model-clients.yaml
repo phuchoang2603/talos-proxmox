@@ -1,0 +1,38 @@
+{{- range $tenantId, $t := .Values.tenants }}
+{{- range $client := $t.modelClients }}
+{{- $subject := printf "system:serviceaccount:%s:%s" $client.namespace $client.serviceAccount }}
+{{- $rate := $client.rateLimit }}
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: client-{{ $client.namespace }}-{{ $client.serviceAccount }}
+  namespace: llm-gateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: http
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: tenant
+  traffic:
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - {{ printf "jwt.sub == %q" $subject | quote }}
+    rateLimit:
+      conditional:
+        - condition: {{ printf "jwt.sub == %q" $subject | quote }}
+          policy:
+            local:
+              - requests: {{ $rate.requestsPerMinute }}
+                burst: {{ $rate.burst }}
+                unit: Minutes
+              - tokens: {{ $rate.tokensPerMinute }}
+                unit: Minutes
+{{- end }}
+{{- end }}
