@@ -1,0 +1,5 @@
+apiVersion: v2
+name: platform-models
+description: Local model serving for the gateway (KServe LLMInferenceServices on the llm-gpu claim)
+type: application
+version: 0.1.0

@@ -1,0 +1,15 @@
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: llm-gateway-routes
+  namespace: {{ .Values.namespace }}
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: {{ .Values.gateway.namespace }}
+  to:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+    - group: ""
+      kind: Service

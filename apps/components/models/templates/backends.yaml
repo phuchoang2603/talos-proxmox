@@ -1,0 +1,73 @@
+{{- $chat := .Values.models.chat }}
+{{- $embedding := .Values.models.embedding }}
+{{- $decision := .Values.models.decision }}
+{{- $candidate := .Values.models.candidate }}
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: {{ $chat.name }}
+spec:
+  ai:
+    provider:
+      custom:
+        model: {{ $chat.name }}
+        backendRef:
+          group: inference.networking.k8s.io
+          kind: InferencePool
+          name: {{ $chat.name }}-inference-pool
+        formats:
+          - type: Completions
+            path: /v1/chat/completions
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: {{ $embedding.name }}
+spec:
+  ai:
+    provider:
+      custom:
+        model: {{ $embedding.name }}
+        backendRef:
+          kind: Service
+          name: {{ $embedding.name }}-kserve-workload-svc
+          port: 8000
+        formats:
+          - type: Embeddings
+            path: /v1/embeddings
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: {{ $decision.name }}
+spec:
+  ai:
+    provider:
+      custom:
+        model: {{ $decision.name }}
+        backendRef:
+          kind: Service
+          name: {{ $decision.name }}-kserve-workload-svc
+          port: 8000
+        formats:
+          - type: SystemOne
+            path: /v1/systemone
+{{- if $candidate.enabled }}
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: {{ $candidate.name }}
+spec:
+  ai:
+    provider:
+      custom:
+        model: {{ $candidate.name }}
+        backendRef:
+          kind: Service
+          name: {{ $candidate.name }}-kserve-workload-svc
+          port: 8000
+        formats:
+          - type: Completions
+            path: /v1/chat/completions
+{{- end }}

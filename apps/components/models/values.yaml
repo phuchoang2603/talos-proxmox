@@ -1,0 +1,88 @@
+namespace: models
+gateway:
+  name: agentgateway
+  namespace: llm-gateway
+  principal: cluster.local/ns/llm-gateway/sa/agentgateway
+benchmarkPrincipal: cluster.local/ns/gateway-llm/sa/llm-benchmark
+metricsAgent: cluster.local/ns/observability/sa/vmagent-vmks
+gpu:
+  localModelNodeGroup: llm-gpu
+  resourceClaimName: llm-gpu
+  selectors: []
+vllm:
+  image: vllm/vllm-openai:v0.34.0
+  uid: 1000
+  startupFailureThreshold: 180
+  instantTensorIODepth: 32
+models:
+  chat:
+    name: qwen35-4b
+    repo: RedHatAI/Qwen3.5-4B-FP8-dynamic
+    revision: 397b7ba47a99b3221ebfc0cfc5a279118cb733ad
+    cacheSize: 9Gi
+    instantTensorBufferSize: "1610612736"
+    replicas: 1
+    stopped: false
+    gpuMemoryUtilization: "0.76"
+    args:
+      - --language-model-only
+      - --max-model-len=32768
+      - --kv-cache-dtype=fp8
+      - --max-num-seqs=32
+      - --reasoning-parser=qwen3
+      - --default-chat-template-kwargs={"enable_thinking":false}
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen3_coder
+    sampling:
+      temperature: "0.7"
+      topP: "0.8"
+      presencePenalty: "1.5"
+      maxTokens: 1024
+    resources:
+      requests: {cpu: "1"}
+      limits: {memory: 5Gi}
+  candidate:
+    enabled: false
+    name: qwen3-4b
+    repo: Qwen/Qwen3-4B-Instruct-2507-FP8
+    revision: 8591804019c8b22094c3b5b4454e0edc05dffc98
+    replicas: 1
+    cacheSize: 6Gi
+    gpuMemoryUtilization: "0.72"
+    args:
+      - --max-model-len=32768
+      - --kv-cache-dtype=fp8
+      - --max-num-seqs=32
+      - --enable-auto-tool-choice
+      - --tool-call-parser=hermes
+    resources:
+      requests: {cpu: "1"}
+      limits: {memory: 10Gi}
+  embedding:
+    name: qwen3-embedding
+    repo: Qwen/Qwen3-Embedding-0.6B
+    revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+    cacheSize: 2Gi
+    replicas: 1
+    gpuMemoryUtilization: "0.12"
+    args:
+      - --runner=pooling
+      - --max-model-len=2048
+    resources:
+      requests: {cpu: 250m}
+      limits: {memory: 4Gi}
+  decision:
+    name: d3-edge
+    repo: vllm-sr/d3-edge
+    revision: c454ee39b862248d70abd7f84195d2f54ffe6d43
+    cacheSize: 2Gi
+    image: vllm/vllm-openai:v0.34.0
+    replicas: 1
+    gpuMemoryUtilization: "0.10"
+    args:
+      - --language-model-only
+      - --max-model-len=2048
+      - --max-num-seqs=16
+    resources:
+      requests: {cpu: 250m}
+      limits: {memory: 5Gi}
