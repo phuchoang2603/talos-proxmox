@@ -37,7 +37,9 @@ The motivation is in proposal.md (Why). These facts shape the design:
 - `namespaces`, a list of purposes, where `""` means the bare `<id>` namespace.
 - `doppler`, optional: `{project, config: {dev, prod}, namespaces}`. It exists only for tenants with external secrets.
 - `objectAccess`, a list of `{namespace, serviceAccount, prefixes, mode}`.
-- `modelClients`, a list of `{namespace, serviceAccount, rateLimit}`.
+- `modelClients`, a list of `{namespace, serviceAccount, models, rateLimit: {requestsPerMinute, burst, tokensPerMinute}, screening?}`.
+- `catalog`, optional: `{namespaces}`, the tenant namespaces that read the Polaris principal `polaris-<tenant>`.
+- `secretShares`, optional: a list of `{from, to, secrets}` (see D5).
 - `langfuse`, optional: `{project, namespace}`.
 - `ml`, optional: `{namespace, owner}`.
 
@@ -88,12 +90,11 @@ Platform workloads declare their own `objectAccess` in their component values: K
 - **Removed:** every `LLM_GATEWAY_*_API_KEY`.
 
 ### D5. Cross-namespace delivery
-For each tenant with a `langfuse` project or a catalog principal, the `tenants` chart renders:
-- a `SecretStore` named `platform` in the tenant namespace, using the ESO `kubernetes` provider;
-- a reader ServiceAccount in the source namespace;
-- a `Role` with `resourceNames` limited to that tenant's Secrets (`langfuse-<tenant>`, `polaris-<tenant>`).
+Platform to tenant: one `SecretStore` per platform source, named after the source service (`langfuse`, `polaris`), using the ESO `kubernetes` provider. A `kubernetes` store has one `remoteNamespace`, so one store cannot read both services. The `tenants` chart renders each store in every tenant namespace the inventory lists for that service (`langfuse.namespace`, `catalog.namespaces`), gated by `platformServices.<name>`. Each tenant has one reader ServiceAccount in the source namespace and one `Role` whose `resourceNames` are that tenant's Secrets (`langfuse-<tenant>`, `polaris-<tenant>`).
 
-The source Secrets are ESO generator outputs in `langfuse` and `polaris`. Langfuse headless init (`LANGFUSE_INIT_*`) reads its project keys from the same Secret.
+Tenant to tenant: each `secretShares` entry `{from, to, secrets}` renders, in namespace `to`, a `SecretStore` named `from` with the same provider shape, plus a reader ServiceAccount `<to>-<from>-reader` and a `Role` in `from` whose `resourceNames` are `secrets`. No other cross-namespace Secret read is rendered.
+
+The source Secrets are ESO generator outputs in `langfuse`, `polaris` and the tenant namespaces named by `secretShares.from`. Langfuse headless init (`LANGFUSE_INIT_*`) reads its project keys from the same Secret.
 
 ### D6. Tenants chart
 For each tenant, the chart renders:
