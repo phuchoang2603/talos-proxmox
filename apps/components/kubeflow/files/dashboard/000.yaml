@@ -6314,6 +6314,7 @@ data:
     pod-security.kubernetes.io/audit: "restricted"
     pod-security.kubernetes.io/warn: "restricted"
     app.kubernetes.io/part-of: "kubeflow-profile"
+    platform.phuchoang.sbs/tenant: "gateway"
     katib.kubeflow.org/metrics-collector-injection: "enabled"
     pipelines.kubeflow.org/enabled: "true"
     serving.kubeflow.org/inferenceservice: "enabled"
@@ -6325,7 +6326,7 @@ metadata:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: profile-controller
     app.kubernetes.io/part-of: kubeflow-dashboard
-  name: profiles-namespace-labels-data-28mm66gg6m
+  name: profiles-namespace-labels-data-g6h8hcc224
   namespace: kubeflow
 ---
 apiVersion: v1
@@ -6670,7 +6671,7 @@ spec:
       serviceAccountName: profiles-controller-service-account
       volumes:
       - configMap:
-          name: profiles-namespace-labels-data-28mm66gg6m
+          name: profiles-namespace-labels-data-g6h8hcc224
         name: namespace-labels
 ---
 apiVersion: cert-manager.io/v1
