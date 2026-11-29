@@ -27,7 +27,7 @@ spark-kubernetes-operator:
     namespaces:
       create: false
       overrideWatchedNamespaces: true
-      data: [data, ml]
+      data: [gateway-data, gateway-ml]
     serviceAccount:
       create: false
     role:
