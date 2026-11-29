@@ -1,0 +1,71 @@
+{{- $public := .Values.publicApi }}
+{{- range $host := $public.hosts }}
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: api-key-{{ $host.name }}
+spec:
+  length: 48
+  allowRepeat: true
+  noUpper: false
+  encoding: base64url
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: api-key-{{ $host.name }}
+spec:
+  refreshInterval: "0"
+  target:
+    name: api-key-{{ $host.name }}
+    template:
+      engineVersion: v2
+      metadata:
+        labels:
+          platform.phuchoang.sbs/gateway-api-key: "true"
+      data:
+        {{ $host.name }}: {{ printf "{\"key\":\"{{ .password }}\",\"metadata\":{\"client\":\"%s\"}}" $host.name | squote }}
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: api-key-{{ $host.name }}
+---
+apiVersion: networking.cfargotunnel.com/v1alpha1
+kind: TunnelBinding
+metadata:
+  name: agentgateway-{{ $host.name }}
+subjects:
+  - name: {{ $.Values.gateway.name }}
+    spec:
+      fqdn: {{ $host.host | quote }}
+      target: http://{{ $.Values.gateway.name }}.{{ $.Values.namespace }}.svc.cluster.local:{{ $.Values.gateway.listeners.public }}
+tunnelRef:
+  kind: ClusterTunnel
+  name: {{ $public.clusterTunnel }}
+{{- end }}
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: public-api-keys
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ .Values.gateway.name }}
+      sectionName: public
+  traffic:
+    apiKeyAuthentication:
+      mode: Strict
+      secretSelector:
+        matchLabels:
+          platform.phuchoang.sbs/gateway-api-key: "true"
+    rateLimit:
+      local:
+        - requests: {{ $public.requestsPerMinute }}
+          burst: {{ $public.burst }}
+          unit: Minutes
+          key: apiKey.client

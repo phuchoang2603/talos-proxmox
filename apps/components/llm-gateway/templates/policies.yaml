@@ -1,0 +1,110 @@
+{{- $gateway := .Values.gateway }}
+{{- $pii := .Values.pii }}
+{{- $screening := .Values.screening }}
+{{- $models := .Values.models }}
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: jwt
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ $gateway.name }}
+      sectionName: http
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ $gateway.name }}
+      sectionName: tenant
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: {{ .Values.jwt.issuer | quote }}
+          audiences: [{{ .Values.jwt.audience }}]
+          jwks:
+            remote:
+              url: {{ .Values.jwt.jwksUrl | quote }}
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: llm
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: llm
+  backend:
+    ai:
+      routes:
+        /v1/chat/completions: Completions
+        /v1/embeddings: Embeddings
+        /v1/models: Models
+      promptGuard:
+        request:
+          - regex:
+              action: Mask
+              builtins: {{ toJson $pii.builtins }}
+              matches:
+                {{- toYaml $pii.patterns | nindent 16 }}
+          - webhook:
+              action: Reject
+              failureMode: {{ $screening.failureMode }}
+              backendRef:
+                kind: Service
+                name: {{ $gateway.name }}
+                port: {{ $gateway.listeners.screen }}
+              headers:
+                ":path": '"/v1/systemone"'
+                x-llm-screen: '"request"'
+        response:
+          - regex:
+              action: Mask
+              builtins: {{ toJson $pii.builtins }}
+              matches:
+                {{- toYaml $pii.patterns | nindent 16 }}
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: decision
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: decision
+  backend:
+    ai:
+      routes:
+        /v1/systemone: SystemOne
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: screen
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: decision-screen
+  traffic:
+    rateLimit:
+      local:
+        - requests: {{ $screening.requestsPerMinute }}
+          unit: Minutes
+    transformation:
+      request:
+        body: >-
+          json(request.body).body.messages.filter(m, m.role == "user" && !m.content.startsWith("For context:"))
+          .with(users, toJson({
+          "model": {{ $models.decision.name | toJson }},
+          "state": {"prompt": size(users) == 0 ? "" : users[size(users) - 1].content},
+          "questions": {"screen": {{ $screening.question | toJson }}}}))
+      response:
+        body: >-
+          json(response.body).answers.screen.probabilities.with(p, toJson(
+          p.action >= {{ $screening.threshold | float64 }} || p.jailbreak >= {{ $screening.threshold | float64 }}
+          ? {"action": {"body": {{ $screening.refusal | toJson }}, "status_code": 403,
+          "reason": p.action >= p.jailbreak ? "action" : "jailbreak"}}
+          : {"action": {"reason": "ok"}}))

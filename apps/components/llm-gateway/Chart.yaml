@@ -1,0 +1,5 @@
+apiVersion: v2
+name: platform-llm-gateway
+description: Model gateway (agentgateway) with JWT client auth, per-client limits, PII and screening policies
+type: application
+version: 0.1.0

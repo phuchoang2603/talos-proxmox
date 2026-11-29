@@ -1,0 +1,60 @@
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: {{ .Values.gateway.name }}
+spec:
+  service:
+    spec:
+      type: ClusterIP
+  deployment:
+    spec:
+      template:
+        spec:
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.gateway.name }}
+spec:
+  gatewayClassName: {{ .Values.gateway.className }}
+  infrastructure:
+    parametersRef:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: {{ .Values.gateway.name }}
+  listeners:
+    - name: http
+      port: {{ .Values.gateway.listeners.http }}
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: tenant
+      port: {{ .Values.gateway.listeners.tenant }}
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchExpressions:
+              - key: platform.phuchoang.sbs/tenant
+                operator: Exists
+    - name: public
+      port: {{ .Values.gateway.listeners.public }}
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchExpressions:
+              - key: platform.phuchoang.sbs/tenant
+                operator: Exists
+    - name: screen
+      port: {{ .Values.gateway.listeners.screen }}
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Same

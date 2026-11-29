@@ -1,0 +1,35 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: {{ .Values.gateway.name }}
+spec:
+  selector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: {{ .Values.gateway.name }}
+  action: ALLOW
+  rules:
+    - to:
+        - operation:
+            ports:
+              - {{ .Values.gateway.listeners.http | quote }}
+              - {{ .Values.gateway.listeners.tenant | quote }}
+              - {{ .Values.gateway.listeners.public | quote }}
+              - "15020"
+    - from:
+        - source:
+            principals: [cluster.local/ns/llm-gateway/sa/{{ .Values.gateway.name }}]
+      to:
+        - operation:
+            ports: [{{ .Values.gateway.listeners.screen | quote }}]
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: {{ .Values.gateway.name }}
+spec:
+  selector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: {{ .Values.gateway.name }}
+  podMetricsEndpoints:
+    - portNumber: 15020
+      path: /metrics

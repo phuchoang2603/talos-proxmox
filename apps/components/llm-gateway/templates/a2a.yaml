@@ -1,0 +1,51 @@
+{{- $a2a := .Values.a2a }}
+{{- $signing := $a2a.signing }}
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $signing.secret }}
+spec:
+  refreshInterval: {{ .Values.doppler.refreshInterval }}
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: {{ .Values.doppler.store }}
+  target:
+    name: {{ $signing.secret }}
+  data:
+    - secretKey: signingKey
+      remoteRef:
+        key: {{ $signing.remoteKey }}
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: kagent-a2a
+spec:
+  a2a:
+    host: {{ $a2a.controller.host }}
+    port: {{ $a2a.controller.port }}
+  policies:
+    auth:
+      jwtSign:
+        signingKeyRef:
+          name: {{ $signing.secret }}
+        alg: {{ $signing.alg }}
+        ttl: {{ $signing.ttl }}
+        claims:
+          {{- toYaml $signing.claims | nindent 10 }}
+---
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: a2a-backend
+spec:
+  from:
+    {{- range $ns := $a2a.routeNamespaces }}
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: {{ $ns }}
+    {{- end }}
+  to:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: kagent-a2a
