@@ -38,7 +38,7 @@ spec:
   rules:
     - from:
         - source:
-            namespaces: [kubeflow]
+            namespaces: [kubeflow, gateway-ml]
       to:
         - operation:
             ports: ["8080"]
