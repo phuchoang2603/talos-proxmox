@@ -63,7 +63,7 @@ components:
   argo-workflows:
     path: apps/components/argo-workflows
     namespace: operators
-    syncWave: "-1"
+    syncWave: "3"
     releaseName: argo-workflows
     clusters: [dev, prod]
     valueFilesByCluster:
@@ -74,13 +74,13 @@ components:
   spark-operator:
     path: apps/components/spark-operator
     namespace: operators
-    syncWave: "0"
+    syncWave: "3"
     releaseName: spark-operator
     clusters: [dev, prod]
   argo-rollouts:
     path: apps/components/argo-rollouts
     namespace: operators
-    syncWave: "1"
+    syncWave: "3"
     releaseName: argo-rollouts
     clusters: [dev, prod]
     valueFilesByCluster:
@@ -91,7 +91,7 @@ components:
   flink-operator:
     path: apps/components/flink-operator
     namespace: operators
-    syncWave: "1"
+    syncWave: "3"
     releaseName: flink-kubernetes-operator
     clusters: [dev, prod]
   auth:
