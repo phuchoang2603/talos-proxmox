@@ -130,6 +130,21 @@ components:
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
+  langfuse:
+    path: apps/components/langfuse
+    namespace: langfuse
+    syncWave: "2"
+    releaseName: langfuse
+    clusters: [dev]
+    managedNamespaceMetadata:
+      labels:
+        istio.io/dataplane-mode: ambient
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted
+    valueFilesByCluster:
+      dev:
+        - environments/dev/values.yaml
   openmetadata:
     path: apps/components/openmetadata
     namespace: openmetadata

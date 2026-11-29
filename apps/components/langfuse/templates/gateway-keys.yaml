@@ -1,0 +1,34 @@
+# NOTE: public-key is derived from the generated secret so one generator yields both keys.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: langfuse-gateway
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  length: 32
+  allowRepeat: true
+  noUpper: false
+  encoding: hex
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: langfuse-gateway
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  refreshInterval: "0"
+  target:
+    name: langfuse-gateway
+    template:
+      engineVersion: v2
+      data:
+        public-key: {{ `"pk-lf-{{ .password | sha256sum | trunc 32 }}"` }}
+        secret-key: {{ `"sk-lf-{{ .password }}"` }}
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: langfuse-gateway

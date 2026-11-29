@@ -1,0 +1,19 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: langfuse-postgres
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
+  bootstrap:
+    initdb:
+      database: langfuse
+      owner: langfuse
+  storage:
+    storageClass: {{ .Values.storageClass | quote }}
+    size: {{ .Values.databaseSize }}
+  resources:
+    requests: {cpu: 50m}
+    limits: {memory: 256Mi}

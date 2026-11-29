@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.redisInstance.name }}-config
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  redis-additional.conf: |
+    maxmemory {{ .Values.redisInstance.maxmemory }}
+    maxmemory-policy noeviction
+---
+apiVersion: redis.redis.opstreelabs.in/v1beta2
+kind: Redis
+metadata:
+  name: {{ .Values.redisInstance.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile: {type: RuntimeDefault}
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities: {drop: [ALL]}
+  kubernetesConfig:
+    image: {{ .Values.redisInstance.image }}
+    imagePullPolicy: IfNotPresent
+    redisSecret:
+      name: langfuse-redis
+      key: password
+    resources:
+      {{- toYaml .Values.redisInstance.resources | nindent 6 }}
+  redisConfig:
+    additionalRedisConfig: {{ .Values.redisInstance.name }}-config

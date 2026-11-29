@@ -1,0 +1,140 @@
+storageClass: local-path
+databaseSize: 5Gi
+clickhouse:
+  image: clickhouse/clickhouse-server:26.10.2.103
+  storageSize: 10Gi
+  resources:
+    requests: {cpu: 250m}
+    limits: {memory: 2Gi}
+redisInstance:
+  name: langfuse-redis
+  image: quay.io/opstree/redis:v8.10.1
+  maxmemory: 200mb
+  resources:
+    requests: {cpu: 50m}
+    limits: {memory: 256Mi}
+tunnel:
+  clusterTunnel: talos-proxmox
+  hostname: langfuse.phuchoang.sbs
+generatedSecrets:
+  langfuse-salt: {length: 32, encoding: hex}
+  langfuse-encryption-key: {length: 32, encoding: hex}
+  langfuse-nextauth-secret: {length: 32, encoding: hex}
+  langfuse-redis: {length: 32, encoding: hex}
+  langfuse-clickhouse: {length: 32, encoding: hex}
+langfuse:
+  fullnameOverride: langfuse
+  langfuse:
+    salt:
+      secretKeyRef: {name: langfuse-salt, key: password}
+    encryptionKey:
+      secretKeyRef: {name: langfuse-encryption-key, key: password}
+    nextauth:
+      url: https://langfuse.phuchoang.sbs
+      secret:
+        secretKeyRef: {name: langfuse-nextauth-secret, key: password}
+    features:
+      telemetryEnabled: false
+      signUpDisabled: true
+    auth:
+      disableUsernamePassword: true
+      providers:
+        custom:
+          name: Dex
+          clientId: langfuse
+          clientSecret:
+            secretKeyRef: {name: langfuse-oidc, key: client-secret}
+          issuer: https://auth.phuchoang.sbs/dex
+    image:
+      tag: "4.88.0"
+      pullPolicy: IfNotPresent
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1001
+      runAsGroup: 1001
+      fsGroup: 1001
+      seccompProfile: {type: RuntimeDefault}
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities: {drop: [ALL]}
+    extraVolumes:
+      - name: rustfs-token
+        projected:
+          sources:
+            - serviceAccountToken:
+                audience: sts.rustfs
+                expirationSeconds: 3600
+                path: token
+    extraVolumeMounts:
+      - name: rustfs-token
+        mountPath: /run/rustfs-token
+        readOnly: true
+    additionalEnv:
+      - {name: LANGFUSE_INIT_ORG_ID, value: gateway}
+      - {name: LANGFUSE_INIT_ORG_NAME, value: Gateway}
+      - {name: LANGFUSE_INIT_PROJECT_ID, value: gateway}
+      - {name: LANGFUSE_INIT_PROJECT_NAME, value: Gateway}
+      - name: LANGFUSE_INIT_PROJECT_PUBLIC_KEY
+        valueFrom: {secretKeyRef: {name: langfuse-gateway, key: public-key}}
+      - name: LANGFUSE_INIT_PROJECT_SECRET_KEY
+        valueFrom: {secretKeyRef: {name: langfuse-gateway, key: secret-key}}
+      - {name: AWS_REGION, value: us-east-1}
+      - {name: AWS_ROLE_ARN, value: "arn:aws:iam::000000000000:role/rustfs"}
+      - {name: AWS_ENDPOINT_URL_STS, value: https://minio.home.phuchoang.sbs}
+      - {name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /run/rustfs-token/token}
+    web:
+      resources:
+        requests: {cpu: 100m}
+        limits: {memory: 1536Mi}
+      livenessProbe:
+        initialDelaySeconds: 600
+        failureThreshold: 6
+    worker:
+      resources:
+        requests: {cpu: 150m}
+        limits: {memory: 768Mi}
+      livenessProbe:
+        initialDelaySeconds: 600
+  postgresql:
+    deploy: false
+    host: langfuse-postgres-rw
+    port: 5432
+    args: sslmode=require
+    auth:
+      username: langfuse
+      database: langfuse
+      existingSecret: langfuse-postgres-app
+      secretKeys:
+        userPasswordKey: password
+  redis:
+    deploy: false
+    host: langfuse-redis
+    port: 6379
+    auth:
+      existingSecret: langfuse-redis
+      existingSecretPasswordKey: password
+  clickhouse:
+    deploy: false
+    host: langfuse-clickhouse.langfuse.svc.cluster.local
+    httpPort: 8123
+    nativePort: 9000
+    database: langfuse
+    cluster:
+      enabled: false
+    auth:
+      username: langfuse
+      existingSecret: langfuse-clickhouse
+      existingSecretKey: password
+  s3:
+    deploy: false
+    bucket: platform-dev
+    region: us-east-1
+    endpoint: https://minio.home.phuchoang.sbs
+    forcePathStyle: true
+    eventUpload:
+      prefix: langfuse/events/
+    batchExport:
+      enabled: false
+    mediaUpload:
+      enabled: false
+      prefix: langfuse/media/

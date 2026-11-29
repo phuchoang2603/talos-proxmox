@@ -1,0 +1,10 @@
+tunnel:
+  hostname: langfuse-dev.phuchoang.sbs
+langfuse:
+  langfuse:
+    nextauth:
+      url: https://langfuse-dev.phuchoang.sbs
+    auth:
+      providers:
+        custom:
+          issuer: https://auth-dev.phuchoang.sbs/dex

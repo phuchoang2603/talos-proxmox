@@ -1,0 +1,14 @@
+apiVersion: networking.cfargotunnel.com/v1alpha1
+kind: TunnelBinding
+metadata:
+  name: langfuse
+  namespace: {{ .Release.Namespace }}
+subjects:
+  - kind: Service
+    name: langfuse-web
+    spec:
+      fqdn: {{ .Values.tunnel.hostname }}
+      target: http://langfuse-web.{{ .Release.Namespace }}.svc.cluster.local:3000
+tunnelRef:
+  kind: ClusterTunnel
+  name: {{ .Values.tunnel.clusterTunnel }}
