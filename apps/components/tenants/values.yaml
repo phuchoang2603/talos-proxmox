@@ -48,14 +48,18 @@ tenants:
         serviceAccount: feast-server
         prefixes: [runs/payment-gateway/feast/]
         mode: read
-      - namespace: gateway-ml
-        serviceAccount: pipeline-runner
-        prefixes: [datasets/payment-gateway/, runs/payment-gateway/, lakehouse/]
-        mode: readwrite
-      - namespace: gateway-llm
-        serviceAccount: rag
+      - namespace: gateway-data
+        serviceAccount: clickhouse
         prefixes: [lakehouse/]
         mode: read
+      - namespace: gateway
+        serviceAccount: live-simulator
+        prefixes: [datasets/payment-gateway/]
+        mode: readwrite
+      - namespace: gateway-ml
+        serviceAccount: pipeline-runner
+        prefixes: [datasets/payment-gateway/, runs/payment-gateway/, lakehouse/, artifacts/kubeflow/]
+        mode: readwrite
       - namespace: gateway-llm
         serviceAccount: rag-pipeline
         prefixes: [datasets/payment-gateway/knowledge/, runs/payment-gateway/knowledge/, lakehouse/]
