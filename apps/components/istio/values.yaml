@@ -6,6 +6,9 @@ istiod:
     requests: {cpu: 50m, memory: 192Mi}
     limits: {memory: 192Mi}
   profile: ambient
+  gateways:
+    seccompProfile:
+      type: RuntimeDefault
   global:
     variant: distroless
   pilot:
