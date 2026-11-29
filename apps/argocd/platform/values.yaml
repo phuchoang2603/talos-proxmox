@@ -115,6 +115,21 @@ components:
         - environments/dev/values.yaml
       prod:
         - environments/prod/values.yaml
+  polaris:
+    path: apps/components/polaris
+    namespace: polaris
+    syncWave: "2"
+    releaseName: polaris
+    clusters: [dev]
+    managedNamespaceMetadata:
+      labels:
+        istio.io/dataplane-mode: ambient
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted
+    valueFilesByCluster:
+      dev:
+        - environments/dev/values.yaml
   openmetadata:
     path: apps/components/openmetadata
     namespace: data

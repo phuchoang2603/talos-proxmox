@@ -1,0 +1,48 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: polaris-postgres-private
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: polaris-postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - {port: 5432, protocol: TCP}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: operators
+        - ipBlock:
+            cidr: 169.254.7.127/32
+      ports:
+        - {port: 8000, protocol: TCP}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: iceberg-catalog-private
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: polaris
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: gateway-data
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: gateway-ml
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: gateway-llm
+        - ipBlock:
+            cidr: 169.254.7.127/32
+      ports:
+        - {port: 8181, protocol: TCP}

@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: polaris-principals
+data:
+  catalog.json: |
+    {{- $location := printf "s3://%s/%s" .Values.catalog.bucket .Values.catalog.prefix }}
+    {{- $storage := dict "storageType" "S3" "region" .Values.catalog.region "endpoint" .Values.catalog.endpoint "pathStyleAccess" .Values.catalog.pathStyle "stsUnavailable" true "allowedLocations" (list (printf "%s/" $location)) }}
+    {{- $catalog := dict "name" .Values.catalog.name "type" "INTERNAL" "properties" (dict "default-base-location" $location) "storageConfigInfo" $storage }}
+    {{- dict "catalog" $catalog | toJson | nindent 4 }}
+  principals.py: |
+    {{- .Files.Get "files/principals.py" | nindent 4 }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: polaris-principals
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: polaris-principals
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: {{ range .Values.principals }}
+      - {{ printf "polaris-%s" . }}
+    {{- end }}
+    verbs: [get]
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: polaris-principals
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: polaris-principals
+subjects:
+  - kind: ServiceAccount
+    name: polaris-principals
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: polaris-principals
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 20
+  activeDeadlineSeconds: 900
+  template:
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: polaris-principals
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: principals
+          image: {{ required "setupImage is required" .Values.setupImage }}
+          command: [python, -I, /setup/principals.py]
+          env:
+            - name: PLATFORM_CLIENT_ID
+              valueFrom:
+                secretKeyRef: {name: polaris-bootstrap, key: client-id}
+            - name: PLATFORM_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: {name: polaris-bootstrap, key: client-secret}
+            - name: PRINCIPALS
+              value: {{ toJson .Values.principals | quote }}
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef: {fieldPath: metadata.namespace}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 25m}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - name: setup
+              mountPath: /setup
+              readOnly: true
+      volumes:
+        - name: setup
+          configMap:
+            name: polaris-principals
