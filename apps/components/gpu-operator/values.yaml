@@ -83,5 +83,5 @@ manageClaims: false
 claims:
   ml:
     namespace: gateway-ml
-    name: gpu
+    name: ml-gpu
     selectors: []
