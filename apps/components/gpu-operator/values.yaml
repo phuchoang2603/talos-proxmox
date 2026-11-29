@@ -85,7 +85,3 @@ claims:
     namespace: gateway-ml
     name: gpu
     selectors: []
-  llm:
-    namespace: gateway-llm
-    name: gpu
-    selectors: []
