@@ -1,7 +1,8 @@
 storageClass: local-path
 databaseSize: 5Gi
 clickhouse:
-  image: clickhouse/clickhouse-server:26.10.2.103
+  # NOTE: ClickHouse 26.6+ needs AVX2; dev-server3 runs on a host CPU without it, so stay on the 26.3 LTS line.
+  image: clickhouse/clickhouse-server:26.3
   storageSize: 10Gi
   resources:
     requests: {cpu: 250m}
