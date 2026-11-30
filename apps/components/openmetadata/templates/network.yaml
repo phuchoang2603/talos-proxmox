@@ -57,3 +57,4 @@ spec:
             cidr: 169.254.7.127/32
       ports:
         - {port: 8000, protocol: TCP}
+        - {port: 15008, protocol: TCP}
