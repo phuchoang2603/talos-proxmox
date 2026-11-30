@@ -14,8 +14,8 @@ substrate:
       - spiffe://cluster.local/ns/kagent/sa/kagent-controller
   atelet:
     resources:
-      requests: {cpu: 25m, memory: 192Mi}
-      limits: {memory: 192Mi}
+      requests: {cpu: 25m, memory: 512Mi}
+      limits: {memory: 512Mi}
   objectStorePlugin:
     control:
       resources:
