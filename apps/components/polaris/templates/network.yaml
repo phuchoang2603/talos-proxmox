@@ -22,6 +22,9 @@ spec:
             cidr: 169.254.7.127/32
       ports:
         - {port: 8000, protocol: TCP}
+    # NOTE: ambient HBONE tunnels arrive on the pod's port 15008 from the peer node's ztunnel, so no pod or namespace selector can match them.
+    - ports:
+        - {port: 15008, protocol: TCP}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -53,3 +56,6 @@ spec:
             cidr: 169.254.7.127/32
       ports:
         - {port: 8182, protocol: TCP}
+    # NOTE: ambient HBONE tunnels arrive on the pod's port 15008 from the peer node's ztunnel, so no pod or namespace selector can match them.
+    - ports:
+        - {port: 15008, protocol: TCP}
