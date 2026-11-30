@@ -1,4 +1,6 @@
 memoryRequestPercent: 100
+memoryLimitPercent: 100
+sizedAnnotation: platform.phuchoang.sbs/memory-sized
 guaranteedLabelKeys:
   - cnpg.io/cluster
   - clickhouse.altinity.com/chi

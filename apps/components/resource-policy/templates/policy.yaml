@@ -11,6 +11,11 @@ spec:
         apiVersions: [v1]
         operations: [CREATE]
         resources: [pods]
+  # NOTE: limits scale from the declared value, so a pod must be sized once; the marker stops reinvocation from scaling it again.
+  matchConditions:
+    - name: not-sized
+      expression: >-
+        !has(object.metadata.annotations) || !({{ .Values.sizedAnnotation | quote }} in object.metadata.annotations)
   variables:
     - name: containers
       expression: object.spec.containers
@@ -23,41 +28,30 @@ spec:
     - name: requestPercent
       expression: >-
         variables.exempt ? 100 : {{ .Values.memoryRequestPercent | int }}
-    - name: containerLimits
+    - name: limitPercent
       expression: >-
-        variables.containers.map(c,
-          has(c.resources.limits) && 'memory' in c.resources.limits ? c.resources.limits['memory'] : '')
-    - name: containerRequests
+        variables.exempt ? 100 : {{ .Values.memoryLimitPercent | int }}
+    - name: containerDeclared
       expression: >-
-        variables.containers.map(c,
-          has(c.resources.requests) && 'memory' in c.resources.requests ? c.resources.requests['memory'] : '')
-    - name: containerTargets
+        {{- include "resource-policy.declared" "containers" | nindent 8 }}
+    - name: initContainerDeclared
       expression: >-
-        variables.containers.map(c,
-          has(c.resources.limits) && 'memory' in c.resources.limits
-            ? string(quantity(c.resources.limits['memory']).asInteger() * variables.requestPercent / 100) : '')
-    - name: initContainerLimits
-      expression: >-
-        variables.initContainers.map(c,
-          has(c.resources.limits) && 'memory' in c.resources.limits ? c.resources.limits['memory'] : '')
-    - name: initContainerRequests
-      expression: >-
-        variables.initContainers.map(c,
-          has(c.resources.requests) && 'memory' in c.resources.requests ? c.resources.requests['memory'] : '')
-    - name: initContainerTargets
-      expression: >-
-        variables.initContainers.map(c,
-          has(c.resources.limits) && 'memory' in c.resources.limits
-            ? string(quantity(c.resources.limits['memory']).asInteger() * variables.requestPercent / 100) : '')
+        {{- include "resource-policy.declared" "initContainers" | nindent 8 }}
   mutations:
     - patchType: JSONPatch
       jsonPatch:
         expression: >-
-          {{- include "resource-policy.patches" (dict "field" "containers" "list" "containers" "prefix" "container") | nindent 10 }}
+          {{- include "resource-policy.patches" (dict "field" "containers" "prefix" "container") | nindent 10 }}
     - patchType: JSONPatch
       jsonPatch:
         expression: >-
-          {{- include "resource-policy.patches" (dict "field" "initContainers" "list" "initContainers" "prefix" "initContainer") | nindent 10 }}
+          {{- include "resource-policy.patches" (dict "field" "initContainers" "prefix" "initContainer") | nindent 10 }}
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          [has(object.metadata.annotations)
+            ? JSONPatch{op: 'add', path: '/metadata/annotations/' + jsonpatch.escapeKey({{ .Values.sizedAnnotation | quote }}), value: 'true'}
+            : JSONPatch{op: 'add', path: '/metadata/annotations', value: { {{- .Values.sizedAnnotation | quote }}: 'true'}}]
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: MutatingAdmissionPolicyBinding
