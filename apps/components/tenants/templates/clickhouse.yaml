@@ -1,0 +1,30 @@
+{{- if .Values.platformServices.clickhouse }}
+{{- range $id, $t := .Values.tenants }}
+{{- with $t.clickhouse }}
+{{- $ns := .namespace }}
+---
+{{ include "tenants.secretReader" (dict "source" "clickhouse" "consumer" .namespace "secrets" .secrets) }}
+---
+{{ include "tenants.kubernetesStore" (dict "source" "clickhouse" "consumer" .namespace) }}
+{{- range $secret := .secrets }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $secret }}
+  namespace: {{ $ns }}
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: clickhouse
+  target:
+    name: {{ $secret }}
+    creationPolicy: Owner
+  dataFrom:
+    - extract:
+        key: {{ $secret }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
