@@ -17,3 +17,4 @@ victoria-metrics-k8s-stack:
     spec:
       k8sCollector:
         extraFields: '{"cluster":"dev-talos","environment":"dev"}'
+        excludeFilter: 'level:in(debug,trace,DEBUG,TRACE)'
