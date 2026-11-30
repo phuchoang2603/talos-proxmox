@@ -1,12 +1,17 @@
 {{- range $tenantId, $t := .Values.tenants }}
 {{- range $client := $t.modelClients }}
-{{- $subject := printf "system:serviceaccount:%s:%s" $client.namespace $client.serviceAccount }}
 {{- $rate := $client.rateLimit }}
+{{- $name := printf "%s-%s" $client.namespace $client.serviceAccount }}
+{{- $subject := printf "jwt.sub == %q" (printf "system:serviceaccount:%s:%s" $client.namespace $client.serviceAccount) }}
+{{- with $client.atespace }}
+{{- $name = printf "atespace-%s" . }}
+{{- $subject = printf "jwt.sub.startsWith(%q)" (printf "actor/%s/" .) }}
+{{- end }}
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
-  name: client-{{ $client.namespace }}-{{ $client.serviceAccount }}
+  name: client-{{ $name }}
   namespace: llm-gateway
 spec:
   targetRefs:
@@ -23,10 +28,10 @@ spec:
       action: Allow
       policy:
         matchExpressions:
-          - {{ printf "jwt.sub == %q" $subject | quote }}
+          - {{ $subject | quote }}
     rateLimit:
       conditional:
-        - condition: {{ printf "jwt.sub == %q" $subject | quote }}
+        - condition: {{ $subject | quote }}
           policy:
             local:
               - requests: {{ $rate.requestsPerMinute }}

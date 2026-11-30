@@ -86,7 +86,8 @@ Platform workloads declare their own `objectAccess` in their component values: K
 ### D4. Model gateway auth with ServiceAccount tokens
 - **Authentication:** agentgateway JWT authentication verifies projected tokens with audience `llm-gateway` against the in-cluster JWKS (`https://kubernetes.default.svc/openid/v1/jwks`). The issuer is the D2 issuer.
 - **Authorization:** an `AgentgatewayPolicy` per `modelClients` entry matches `sub`, and its rate limit is keyed on `sub`.
-- **Clients:** gateway clients (agents, RAG, benchmark, analyst UI) mount the token and send it as the bearer credential.
+- **Clients:** gateway clients (RAG, benchmark, analyst UI) mount the token and send it as the bearer credential.
+- **Agents:** the Substrate egress gateway mints an actor JWT (`sub` `actor/<atespace>/<name>`, audience `llm-gateway`) and injects it into the agents' model calls. The gateway validates it with a second JWT provider (the Substrate actor issuer), and the `modelClients` entry with `atespace` matches that subject prefix.
 - **Removed:** every `LLM_GATEWAY_*_API_KEY`.
 
 ### D5. Cross-namespace delivery
@@ -98,7 +99,7 @@ The source Secrets are ESO generator outputs in `langfuse`, `polaris` and the te
 
 ### D6. Tenants chart
 For each tenant, the chart renders:
-- **Namespaces:** labelled for ambient, pod security, and `platform.phuchoang.sbs/tenant=<id>`.
+- **Namespaces:** labelled for ambient, pod security, and `platform.phuchoang.sbs/tenant=<id>`. A purpose listed in `namespaceProfiles` takes its Pod Security level instead of `restricted`, and such a namespace is not enrolled in ambient. Only the `agents` purpose may be privileged, for Substrate worker pods.
 - **Profile:** a Kubeflow `Profile` for `ml`.
 - **ResourceQuotas.**
 - **Doppler store,** if declared: an ExternalSecret in `operators` that copies `ESO_<TENANT>_DOPPLER_TOKEN` out of the platform store, plus a `ClusterSecretStore` named `doppler-<id>`. That store's conditions are the tenant label plus the inventory's Doppler namespaces.
@@ -114,7 +115,7 @@ The platform `doppler` `ClusterSecretStore` excludes tenant-labelled namespaces.
 ### D7. Namespaces, Kubeflow, shared services
 - **Namespaces:**
   - platform: `kubeflow`, `kserve`, `openmetadata`, `polaris`, `langfuse`, `llm-gateway`, `models`
-  - tenants: `marketplace`, `gateway`, `gateway-data`, `gateway-ml` (a Profile), `gateway-llm`
+  - tenants: `marketplace`, `gateway`, `gateway-data`, `gateway-ml` (a Profile), `gateway-llm`, `gateway-agents` (privileged, outside the mesh)
 - **Kubeflow:** vendored, re-rendered from `kubeflow/manifests` `26.10.0` in multi-user mode with release image tags. It keeps the measured memory patches. Profile namespace labels come from the profile controller config. `ClusterTrainingRuntime` read access goes into an aggregate `kubeflow-edit` role. User identity comes from oauth2-proxy through the header mapping in `auth`.
 - **New components:**
   - `langfuse`: upstream chart with external CNPG, ClickHouse and Redis.

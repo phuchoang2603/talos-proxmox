@@ -12,7 +12,9 @@ resourceQuota:
 tenants:
   gateway:
     repo: https://github.com/phuchoang2603/payment-gateway-fraud-detection.git
-    namespaces: ["", "data", "ml", "llm"]
+    namespaces: ["", "data", "ml", "llm", "agents"]
+    namespaceProfiles:
+      agents: privileged
     doppler:
       project: payment-gateway-fraud-detection
       config:
@@ -65,8 +67,7 @@ tenants:
         prefixes: [datasets/payment-gateway/knowledge/, runs/payment-gateway/knowledge/, lakehouse/]
         mode: readwrite
     modelClients:
-      - namespace: gateway-llm
-        serviceAccount: agents
+      - atespace: gateway-agents
         models: [qwen35-4b]
         rateLimit: {requestsPerMinute: 600, burst: 20, tokensPerMinute: 60000}
       - namespace: gateway-llm
@@ -85,9 +86,10 @@ tenants:
       namespaces: [gateway-data, gateway-ml, gateway-llm]
     secretShares:
       - {from: gateway-data, to: gateway-llm, secrets: [clickhouse-openmetadata]}
+      - {from: gateway-agents, to: gateway-llm, secrets: [langfuse-api]}
     langfuse:
       project: gateway
-      namespace: gateway-llm
+      namespace: gateway-agents
     ml:
       namespace: gateway-ml
       owner: xuanphuc.a1gv@gmail.com
