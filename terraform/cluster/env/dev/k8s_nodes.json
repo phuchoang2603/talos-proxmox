@@ -27,7 +27,7 @@
     "address": "10.69.12.12/16",
     "cpu_cores": 8,
     "cpu_type": "host",
-    "memory_mb": 14336,
+    "memory_mb": 12288,
     "disk_size_gb": 364,
     "datastore_id": "local-lvm"
   },
@@ -38,7 +38,7 @@
     "address": "10.69.12.13/16",
     "cpu_cores": 4,
     "cpu_type": "host",
-    "memory_mb": 14336,
+    "memory_mb": 12288,
     "disk_size_gb": 364,
     "datastore_id": "local-lvm"
   }
