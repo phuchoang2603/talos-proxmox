@@ -92,8 +92,6 @@ victoria-metrics-k8s-stack:
       userKey: admin-user
       passwordKey: admin-password
     envFromSecret: grafana-oidc
-    envFromSecrets:
-      - name: grafana-clickhouse
     service:
       type: ClusterIP
     persistence:
