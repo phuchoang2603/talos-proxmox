@@ -22,7 +22,7 @@ argo-cd:
       requests:
         cpu: 100m
       limits:
-        memory: 192Mi
+        memory: 512Mi
   server:
     resources:
       requests:
