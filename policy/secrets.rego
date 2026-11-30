@@ -15,3 +15,10 @@ tenant_store(store) if {
 	some condition in store.spec.conditions
 	condition.namespaceSelector.matchLabels["platform.phuchoang.sbs/tenant"] == tenant
 }
+
+deny contains msg if {
+	input.kind == "SecretStore"
+	sa := input.spec.provider.kubernetes.auth.serviceAccount
+	object.get(sa, "namespace", input.metadata.namespace) != input.metadata.namespace
+	msg := sprintf("SecretStore %s/%s: the kubernetes auth ServiceAccount must live in the store's namespace", [input.metadata.namespace, input.metadata.name])
+}
