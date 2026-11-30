@@ -86,6 +86,9 @@ spec:
       background_pool_size: 4
       background_merges_mutations_concurrency_ratio: 1
       merge_tree/old_parts_lifetime: 60
+      merge_tree/number_of_free_entries_in_pool_to_execute_mutation: 2
+      merge_tree/number_of_free_entries_in_pool_to_lower_max_size_of_merge: 2
+      merge_tree/number_of_free_entries_in_pool_to_execute_optimize_entire_partition: 2
   templates:
     podTemplates:
       - name: clickhouse
