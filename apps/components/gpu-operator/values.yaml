@@ -51,13 +51,6 @@ gpu-operator:
         - {key: node-role.kubernetes.io/control-plane, operator: Equal, value: "", effect: NoSchedule}
         - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
         - {key: burst.talos.dev/gpu-training, operator: Equal, value: "true", effect: NoSchedule}
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: extensions.talos.dev/nvidia-open-gpu-kernel-modules-production
-                    operator: Exists
       resources:
         requests: {cpu: 10m, memory: 64Mi}
         limits: {memory: 64Mi}
