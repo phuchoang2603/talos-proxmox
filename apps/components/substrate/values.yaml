@@ -63,6 +63,6 @@ substrate:
       requests: {cpu: 10m, memory: 32Mi}
       limits: {memory: 32Mi}
     namespacePolicies:
-    - atespace: gateway-llm
+    - atespace: gateway-agents
       allowedNamespaces:
-      - gateway-llm
+      - gateway-agents

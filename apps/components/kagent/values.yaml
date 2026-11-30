@@ -3,7 +3,7 @@ kagent:
   providers: false
   global:
     watchNamespaces:
-    - gateway-llm
+    - gateway-agents
     - kagent
   config:
     database:

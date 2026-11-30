@@ -57,7 +57,7 @@ spec:
             principals: [cluster.local/ns/llm-gateway/sa/agentgateway]
       to:
         - operation:
-            paths: [/agents/gateway-llm/*]
+            paths: [/agents/gateway-agents/*]
       when:
         - key: request.auth.claims[iss]
           values: [urn:platform:kagent:gateway]
