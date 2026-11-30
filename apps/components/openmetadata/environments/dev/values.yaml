@@ -1,7 +1,6 @@
 tunnel:
   hostname: openmetadata-dev.phuchoang.sbs
 openmetadata:
-  replicaCount: 0
   openmetadata:
     config:
       authentication:
@@ -12,6 +11,3 @@ openmetadata:
           serverUrl: https://openmetadata-dev.phuchoang.sbs
       jwtTokenConfiguration:
         jwtissuer: openmetadata-dev.phuchoang.sbs
-opensearch:
-  singleNode: false
-  replicas: 0
