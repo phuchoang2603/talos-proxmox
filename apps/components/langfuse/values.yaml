@@ -1,12 +1,5 @@
 storageClass: local-path
 databaseSize: 5Gi
-clickhouse:
-  # NOTE: ClickHouse 26.6+ needs AVX2; dev-server3 runs on a host CPU without it, so stay on the 26.3 LTS line.
-  image: clickhouse/clickhouse-server:26.3
-  storageSize: 10Gi
-  resources:
-    requests: {cpu: 250m}
-    limits: {memory: 2Gi}
 redisInstance:
   name: langfuse-redis
   image: quay.io/opstree/redis:v8.10.1
@@ -22,7 +15,6 @@ generatedSecrets:
   langfuse-encryption-key: {length: 32, encoding: hex}
   langfuse-nextauth-secret: {length: 32, encoding: hex}
   langfuse-redis: {length: 32, encoding: hex}
-  langfuse-clickhouse: {length: 32, encoding: hex}
 langfuse:
   fullnameOverride: langfuse
   langfuse:
@@ -116,7 +108,7 @@ langfuse:
       existingSecretPasswordKey: password
   clickhouse:
     deploy: false
-    host: langfuse-clickhouse.langfuse.svc.cluster.local
+    host: clickhouse.clickhouse.svc.cluster.local
     httpPort: 8123
     nativePort: 9000
     database: langfuse
