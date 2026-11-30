@@ -63,7 +63,7 @@ components:
   argo-workflows:
     path: apps/components/argo-workflows
     namespace: operators
-    syncWave: "3"
+    syncWave: "1"
     releaseName: argo-workflows
     clusters: [dev, prod]
     valueFilesByCluster:
