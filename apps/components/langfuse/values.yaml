@@ -10,10 +10,10 @@ clickhouse:
 redisInstance:
   name: langfuse-redis
   image: quay.io/opstree/redis:v8.10.1
-  maxmemory: 8mb
+  maxmemory: 64mb
   resources:
     requests: {cpu: 50m}
-    limits: {memory: 16Mi}
+    limits: {memory: 128Mi}
 tunnel:
   clusterTunnel: talos-proxmox
   hostname: langfuse.phuchoang.sbs

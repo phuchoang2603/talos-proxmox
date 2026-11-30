@@ -11,7 +11,7 @@ argo-workflows:
       requests:
         cpu: 25m
       limits:
-        memory: 48Mi
+        memory: 128Mi
   executor:
     securityContext:
       allowPrivilegeEscalation: false

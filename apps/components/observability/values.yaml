@@ -194,7 +194,7 @@ victoria-metrics-k8s-stack:
         requests:
           cpu: 25m
         limits:
-          memory: 16Mi
+          memory: 128Mi
   vtcluster:
     enabled: false
   vmagent:
