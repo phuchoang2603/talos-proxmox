@@ -9,6 +9,10 @@ gateway:
     screen: 8082
 jwt:
   audience: llm-gateway
+# NOTE: Substrate actor JWTs carry sub actor/<atespace>/<name>; they are minted at the agents' egress gateway.
+actorJwt:
+  issuer: https://idp.ate-system.svc
+  jwks: '{"keys":[{"kty":"EC","kid":"gINq9oxaiwfqVvPADAbnI9fSMO2bhK4YMAOBeiYh_VE","use":"sig","alg":"ES256","crv":"P-256","x":"UA33eYqwnRL18vQXdLjvYRloWXZ75jCv2eZa-Kw6f8w","y":"DhHXaJfU68Elbbz8zal5LrTXqQBedXdpJbsferwIw8I"}]}'
 publicApi:
   clusterTunnel: talos-proxmox
   requestsPerMinute: 120

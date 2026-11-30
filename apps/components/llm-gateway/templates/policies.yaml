@@ -25,6 +25,10 @@ spec:
           jwks:
             remote:
               url: {{ .Values.jwt.jwksUrl | quote }}
+        - issuer: {{ .Values.actorJwt.issuer | quote }}
+          audiences: [{{ .Values.jwt.audience }}]
+          jwks:
+            inline: {{ .Values.actorJwt.jwks | quote }}
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
