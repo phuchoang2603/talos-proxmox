@@ -36,7 +36,6 @@ spec:
   secretStoreRef: {kind: SecretStore, name: substrate-platform}
   target:
     template:
-      type: kubernetes.io/basic-auth
       data:
         url: '{{ "{{ .ownerConnectionString }}" }}'
   dataFrom:
