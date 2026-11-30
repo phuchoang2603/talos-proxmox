@@ -43,6 +43,9 @@ spec:
         - podSelector: {}
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: clickhouse
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: gateway-data
         - namespaceSelector:
             matchLabels:
