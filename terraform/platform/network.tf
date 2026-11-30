@@ -23,6 +23,7 @@ resource "helm_release" "cilium" {
 }
 
 resource "helm_release" "talos_ccm" {
+  count           = local.cloud_provider == "proxmox" ? 0 : 1
   version         = local.chart_versions["talos-ccm"]
   name            = "talos-cloud-controller-manager"
   namespace       = "kube-system"
