@@ -1,14 +1,29 @@
-apiVersion: generators.external-secrets.io/v1alpha1
-kind: Password
+apiVersion: v1
+kind: ServiceAccount
 metadata:
-  name: agentregistry-database
+  name: agentregistry-postgres-reader
   annotations:
-    argocd.argoproj.io/sync-wave: "-2"
+    argocd.argoproj.io/sync-wave: "-3"
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: substrate-platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
 spec:
-  length: 32
-  allowRepeat: true
-  noUpper: false
-  encoding: hex
+  provider:
+    kubernetes:
+      remoteNamespace: ate-system
+      server:
+        url: https://kubernetes.default.svc
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: agentregistry-postgres-reader
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -17,43 +32,12 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-2"
 spec:
-  refreshInterval: "0"
+  refreshInterval: 1h
+  secretStoreRef: {kind: SecretStore, name: substrate-platform}
   target:
     template:
       type: kubernetes.io/basic-auth
       data:
-        username: agentregistry
-        password: '{{ "{{ .password }}" }}'
-        url: 'postgresql://agentregistry:{{ "{{ .password }}" }}@agentregistry-postgres-rw:5432/agentregistry?sslmode=require'
+        url: '{{ "{{ .ownerConnectionString }}" }}'
   dataFrom:
-    - sourceRef:
-        generatorRef:
-          apiVersion: generators.external-secrets.io/v1alpha1
-          kind: Password
-          name: agentregistry-database
----
-apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
-metadata:
-  name: agentregistry-postgres
-  annotations:
-    argocd.argoproj.io/sync-wave: "-1"
-spec:
-  instances: 1
-  {{- with .Values.databaseNodeSelector }}
-  affinity:
-    nodeSelector:
-      {{- toYaml . | nindent 6 }}
-  {{- end }}
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.3-system-trixie
-  bootstrap:
-    initdb:
-      database: agentregistry
-      owner: agentregistry
-      secret: {name: agentregistry-database}
-  storage:
-    storageClass: {{ .Values.storageClass | quote }}
-    size: 2Gi
-  resources:
-    requests: {cpu: 25m}
-    limits: {memory: 112Mi}
+    - extract: {key: agentregistry-postgres-owner}

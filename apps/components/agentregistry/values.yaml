@@ -1,4 +1,3 @@
-storageClass: local-path
 agentregistry:
   fullnameOverride: agentregistry
   image: {tag: "v0.4.0"}

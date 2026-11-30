@@ -1,8 +1,9 @@
 {{- range $name, $entry := dict
-  "kagent-postgres-owner" (dict "user" "kagent_owner_user")
-  "kagent-postgres-readwrite" (dict "user" "kagent_readwrite_user")
-  "substrate-postgres-owner" (dict "user" "substrate_owner_user")
-  "substrate-postgres-readwrite" (dict "user" "substrate_readwrite_user") }}
+  "kagent-postgres-owner" (dict "user" "kagent_owner_user" "database" "agents")
+  "kagent-postgres-readwrite" (dict "user" "kagent_readwrite_user" "database" "agents")
+  "substrate-postgres-owner" (dict "user" "substrate_owner_user" "database" "agents")
+  "substrate-postgres-readwrite" (dict "user" "substrate_readwrite_user" "database" "agents")
+  "agentregistry-postgres-owner" (dict "user" "agentregistry_owner_user" "database" "agentregistry") }}
 ---
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Password
@@ -30,8 +31,8 @@ spec:
       data:
         username: {{ $entry.user }}
         password: '{{ "{{ .password }}" }}'
-        ownerConnectionString: 'postgresql://{{ $entry.user }}:{{ "{{ .password }}" }}@agent-runtime-postgres-rw.ate-system.svc:5432/agents?sslmode=require'
-        readWriteConnectionString: 'postgresql://{{ $entry.user }}:{{ "{{ .password }}" }}@agent-runtime-postgres-rw.ate-system.svc:5432/agents?sslmode=require'
+        ownerConnectionString: 'postgresql://{{ $entry.user }}:{{ "{{ .password }}" }}@agent-runtime-postgres-rw.ate-system.svc:5432/{{ $entry.database }}?sslmode=require'
+        readWriteConnectionString: 'postgresql://{{ $entry.user }}:{{ "{{ .password }}" }}@agent-runtime-postgres-rw.ate-system.svc:5432/{{ $entry.database }}?sslmode=require'
   dataFrom:
     - sourceRef:
         generatorRef:
@@ -54,6 +55,9 @@ spec:
       {{- toYaml . | nindent 6 }}
   {{- end }}
   imageName: ghcr.io/cloudnative-pg/postgresql:18.3-system-trixie
+  postgresql:
+    parameters:
+      shared_buffers: 188MB
   bootstrap:
     initdb:
       database: agents
@@ -104,12 +108,26 @@ spec:
         inherit: false
         inRoles: [substrate_readwrite]
         passwordSecret: {name: substrate-postgres-readwrite}
+      - name: agentregistry_owner_user
+        ensure: present
+        login: true
+        inherit: false
+        passwordSecret: {name: agentregistry-postgres-owner}
   storage:
     storageClass: {{ .Values.storageClass | quote }}
     size: 2Gi
   resources:
-    requests: {cpu: 50m, memory: 240Mi}
-    limits: {memory: 240Mi}
+    requests: {cpu: 50m, memory: 750Mi}
+    limits: {memory: 750Mi}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: agent-runtime-postgres-agentregistry
+spec:
+  cluster: {name: agent-runtime-postgres}
+  name: agentregistry
+  owner: agentregistry_owner_user
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -136,4 +154,9 @@ spec:
             matchLabels: {kubernetes.io/metadata.name: operators}
       ports:
         - {protocol: TCP, port: 8000}
+        - {protocol: TCP, port: 5432}
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: agentregistry}
+      ports:
         - {protocol: TCP, port: 5432}
