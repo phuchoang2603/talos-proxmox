@@ -76,8 +76,8 @@ cni:
     enabled: true
 ztunnel:
   resources:
-    requests: {cpu: 75m, memory: 128Mi}
-    limits: {memory: 128Mi}
+    requests: {cpu: 75m, memory: 512Mi}
+    limits: {memory: 512Mi}
 ingress-gateway:
   annotations:
     argocd.argoproj.io/sync-wave: "1"
