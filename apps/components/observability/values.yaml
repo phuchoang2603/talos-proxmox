@@ -241,16 +241,12 @@ victoria-metrics-k8s-stack:
         limits:
           memory: 128Mi
   alertmanager:
-    enabled: true
-    spec:
-      resources:
-        requests:
-          cpu: 10m
-        limits:
-          memory: 64Mi
+    enabled: false
   vmalert:
     enabled: true
     spec:
+      extraArgs:
+        notifier.blackhole: 'true'
       resources:
         requests:
           cpu: 25m
