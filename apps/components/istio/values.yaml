@@ -11,6 +11,10 @@ istiod:
       type: RuntimeDefault
   global:
     variant: distroless
+    proxy:
+      resources:
+        requests: {cpu: 100m, memory: 112Mi}
+        limits: {memory: 112Mi}
   pilot:
     env:
       PILOT_ENABLE_AMBIENT: 'true'
