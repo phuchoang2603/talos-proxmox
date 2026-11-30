@@ -2,12 +2,12 @@
 
 The platform pins KServe presets to v0.21.0, agentgateway to v1.7.0, kagent to 1.0.1, agentregistry to 0.4.0, and Agent Substrate and its podcertificate controller to 1.0.1. Talos is 1.14.7 and Kubernetes is 1.37.3. KEDA is pinned to 2.21.1 in `operators`; Kueue is not installed.
 
-KServe's upstream `kserve-runtime-configs` chart contains the `kserve-config-llm-*` presets; `kserve-llmisvc-resources` contains controller resources. The Kubeflow component installs only the presets in `ml`, without another controller, serving runtimes, or GIE CRDs. Each agentgateway, kagent, and Substrate component includes its own pinned CRD chart. agentgateway starts after the existing inference CRDs and supplies GatewayClass `agentgateway`; application charts own Gateways, routes, and policies.
+The Kubeflow component vendors KServe's `kserve-config-llm-*` presets into namespace `kserve`, the system namespace the LLMInferenceService controller reads, without another controller, serving runtimes, or GIE CRDs. Each agentgateway, kagent, and Substrate component includes its own pinned CRD chart. agentgateway starts after the existing inference CRDs and supplies GatewayClass `agentgateway`; application charts own Gateways, routes, and policies.
 
 | Consumer contract | Name |
 | --- | --- |
 | GatewayClass | `agentgateway` |
-| Preset namespace | `ml` |
+| Preset namespace | `kserve` |
 | Registry HTTP API | `http://agentregistry.agentregistry.svc:12121` |
 | kagent namespace / UI | `kagent` / `kagent-ui:8080`, ClusterIP |
 | WorkerPool | Application-owned in `llm-agents`, `ate.dev/v1` |
