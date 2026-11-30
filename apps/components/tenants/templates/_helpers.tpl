@@ -6,14 +6,14 @@
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: {{ .name }}
-  namespace: {{ .namespace }}
+  name: {{ printf "%s-reader" .source }}
+  namespace: {{ .consumer }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: {{ .name }}
-  namespace: {{ .namespace }}
+  name: {{ printf "%s-%s-reader" .consumer .source }}
+  namespace: {{ .source }}
 rules:
   - apiGroups: [""]
     resources: [secrets]
@@ -23,28 +23,28 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: {{ .name }}
-  namespace: {{ .namespace }}
+  name: {{ printf "%s-%s-reader" .consumer .source }}
+  namespace: {{ .source }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: {{ .name }}
+  name: {{ printf "%s-%s-reader" .consumer .source }}
 subjects:
   - kind: ServiceAccount
-    name: {{ .name }}
-    namespace: {{ .namespace }}
+    name: {{ printf "%s-reader" .source }}
+    namespace: {{ .consumer }}
 {{- end -}}
 
 {{- define "tenants.kubernetesStore" -}}
 apiVersion: external-secrets.io/v1
 kind: SecretStore
 metadata:
-  name: {{ .name }}
-  namespace: {{ .namespace }}
+  name: {{ .source }}
+  namespace: {{ .consumer }}
 spec:
   provider:
     kubernetes:
-      remoteNamespace: {{ .remoteNamespace }}
+      remoteNamespace: {{ .source }}
       server:
         url: https://kubernetes.default.svc
         caProvider:
@@ -53,6 +53,6 @@ spec:
           key: ca.crt
       auth:
         serviceAccount:
-          name: {{ .serviceAccount }}
-          namespace: {{ .remoteNamespace }}
+          name: {{ printf "%s-reader" .source }}
+          namespace: {{ .consumer }}
 {{- end -}}

@@ -2,9 +2,9 @@
 {{- range $id, $t := .Values.tenants }}
 {{- with $t.langfuse }}
 ---
-{{ include "tenants.secretReader" (dict "name" (printf "%s-langfuse-reader" $id) "namespace" "langfuse" "secrets" (list (printf "langfuse-%s" $id))) }}
+{{ include "tenants.secretReader" (dict "source" "langfuse" "consumer" .namespace "secrets" (list (printf "langfuse-%s" $id))) }}
 ---
-{{ include "tenants.kubernetesStore" (dict "name" "langfuse" "namespace" .namespace "remoteNamespace" "langfuse" "serviceAccount" (printf "%s-langfuse-reader" $id)) }}
+{{ include "tenants.kubernetesStore" (dict "source" "langfuse" "consumer" .namespace) }}
 {{- end }}
 {{- end }}
 {{- end }}

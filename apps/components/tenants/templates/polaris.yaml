@@ -1,11 +1,11 @@
 {{- if .Values.platformServices.polaris }}
 {{- range $id, $t := .Values.tenants }}
 {{- with $t.catalog }}
----
-{{ include "tenants.secretReader" (dict "name" (printf "%s-polaris-reader" $id) "namespace" "polaris" "secrets" (list (printf "polaris-%s" $id))) }}
 {{- range $ns := .namespaces }}
 ---
-{{ include "tenants.kubernetesStore" (dict "name" "polaris" "namespace" $ns "remoteNamespace" "polaris" "serviceAccount" (printf "%s-polaris-reader" $id)) }}
+{{ include "tenants.secretReader" (dict "source" "polaris" "consumer" $ns "secrets" (list (printf "polaris-%s" $id))) }}
+---
+{{ include "tenants.kubernetesStore" (dict "source" "polaris" "consumer" $ns) }}
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
