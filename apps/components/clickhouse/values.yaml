@@ -6,6 +6,7 @@ resources:
   requests: {cpu: 250m}
   limits: {memory: 1536Mi}
 users: [admin, grafana, langfuse, marts, openmetadata]
+databases: [langfuse, marts, marts_benchmark]
 consumers:
   - namespace: langfuse
     secrets: [clickhouse-langfuse]
