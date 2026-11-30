@@ -22,3 +22,7 @@
   serviceAccount: openmetadata
   prefixes: [lakehouse/]
   mode: read
+- namespace: clickhouse
+  serviceAccount: clickhouse
+  prefixes: [lakehouse/]
+  mode: read

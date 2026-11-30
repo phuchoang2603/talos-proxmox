@@ -1,0 +1,16 @@
+image: clickhouse/clickhouse-server:26.11.5.8
+setupImage: python:3.12.16-alpine3.23
+storageClass: local-path
+storageSize: 40Gi
+resources:
+  requests: {cpu: 250m}
+  limits: {memory: 1536Mi}
+users: [admin, grafana, langfuse, marts, openmetadata]
+consumers:
+  - namespace: langfuse
+    secrets: [clickhouse-langfuse]
+peerNamespaces: [clickhouse, gateway-data, gateway-llm, langfuse, observability, openmetadata, operators]
+storage:
+  endpoint: https://minio.home.phuchoang.sbs
+  region: us-east-1
+  awsRoleArn: arn:aws:iam::000000000000:role/rustfs

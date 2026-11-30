@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: clickhouse-private
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      clickhouse.altinity.com/chi: clickhouse
+  policyTypes: [Ingress]
+  ingress:
+    # NOTE: ambient delivers meshed traffic on the HBONE port 15008 with the caller's pod IP, so each allowed peer also needs 15008.
+    - from:
+        {{- range .Values.peerNamespaces }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+        {{- end }}
+        - podSelector: {}
+        - ipBlock:
+            cidr: 169.254.7.127/32
+      ports:
+        - {port: 8123, protocol: TCP}
+        - {port: 9000, protocol: TCP}
+        - {port: 15008, protocol: TCP}

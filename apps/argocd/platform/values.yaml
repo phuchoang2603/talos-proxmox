@@ -133,6 +133,18 @@ components:
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
+  clickhouse:
+    path: apps/components/clickhouse
+    namespace: clickhouse
+    syncWave: "1"
+    releaseName: clickhouse
+    clusters: [dev]
+    managedNamespaceMetadata:
+      labels:
+        istio.io/dataplane-mode: ambient
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted
   langfuse:
     path: apps/components/langfuse
     namespace: langfuse
