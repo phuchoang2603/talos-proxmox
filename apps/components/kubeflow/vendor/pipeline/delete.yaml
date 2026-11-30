@@ -119,6 +119,11 @@ kind: AuthorizationPolicy
 metadata: {name: seaweedfs-service, namespace: kubeflow}
 ---
 $patch: delete
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata: {name: ml-pipeline, namespace: kubeflow}
+---
+$patch: delete
 apiVersion: apps/v1
 kind: StatefulSet
 metadata: {name: metacontroller, namespace: kubeflow}

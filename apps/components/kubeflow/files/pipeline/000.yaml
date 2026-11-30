@@ -18122,6 +18122,27 @@ metadata:
   namespace: kubeflow
 ---
 apiVersion: v1
+data:
+  deployment: |
+    spec:
+      template:
+        spec:
+          containers:
+          - name: istio-proxy
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                memory: 64Mi
+kind: ConfigMap
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: ml-pipeline-waypoint
+  namespace: kubeflow
+---
+apiVersion: v1
 kind: Secret
 metadata:
   labels:
@@ -18143,6 +18164,7 @@ metadata:
     app.kubernetes.io/component: ml-pipeline
     app.kubernetes.io/name: kubeflow-pipelines
     application-crd-id: kubeflow-pipelines
+    istio.io/use-waypoint: ml-pipeline-waypoint
   name: ml-pipeline
   namespace: kubeflow
 spec:
@@ -18761,6 +18783,27 @@ metadata:
 spec:
   selfSigned: {}
 ---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    istio.io/waypoint-for: service
+  name: ml-pipeline-waypoint
+  namespace: kubeflow
+spec:
+  gatewayClassName: istio-waypoint
+  infrastructure:
+    parametersRef:
+      group: ""
+      kind: ConfigMap
+      name: ml-pipeline-waypoint
+  listeners:
+  - name: mesh
+    port: 15008
+    protocol: HBONE
+---
 apiVersion: networking.istio.io/v1alpha3
 kind: DestinationRule
 metadata:
@@ -18818,31 +18861,67 @@ spec:
           number: 80
     timeout: 300s
 ---
-apiVersion: security.istio.io/v1beta1
+apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  labels:
-    app.kubernetes.io/component: ml-pipeline
-    app.kubernetes.io/name: kubeflow-pipelines
-    application-crd-id: kubeflow-pipelines
-  name: ml-pipeline
+  name: ml-pipeline-api
   namespace: kubeflow
 spec:
+  action: ALLOW
   rules:
   - from:
     - source:
         principals:
-        - cluster.local/ns/kubeflow/sa/ml-pipeline
+        - cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account
         - cluster.local/ns/kubeflow/sa/ml-pipeline-ui
-        - cluster.local/ns/kubeflow/sa/ml-pipeline-persistenceagent
-        - cluster.local/ns/kubeflow/sa/ml-pipeline-scheduledworkflow
-        - cluster.local/ns/kubeflow/sa/ml-pipeline-viewer-crd-service-account
-        - cluster.local/ns/gateway-ml/sa/pipeline-runner
-        - cluster.local/ns/gateway-ml/sa/drift-check
-  - when:
+    to:
+    - operation:
+        ports:
+        - "8887"
+        - "8888"
+    when:
+    - key: request.headers[kubeflow-userid]
+      values:
+      - '*'
+  - from:
+    - source:
+        principals:
+        - '*'
+    to:
+    - operation:
+        ports:
+        - "8887"
+        - "8888"
+    when:
     - key: request.headers[kubeflow-userid]
       notValues:
       - '*'
+  targetRefs:
+  - group: ""
+    kind: Service
+    name: ml-pipeline
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: ml-pipeline-transport
+  namespace: kubeflow
+spec:
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - cluster.local/ns/kubeflow/sa/ml-pipeline-waypoint
+    to:
+    - operation:
+        ports:
+        - "8887"
+        - "8888"
+  - to:
+    - operation:
+        ports:
+        - "8443"
   selector:
     matchLabels:
       app: ml-pipeline

@@ -1,23 +1,54 @@
-apiVersion: security.istio.io/v1beta1
+# NOTE: ztunnel cannot evaluate header conditions, so the header rules live on the waypoint and the pod-level transport policy admits only the waypoint on the API ports.
+apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  name: ml-pipeline
+  name: ml-pipeline-api
+  namespace: kubeflow
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: ml-pipeline
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account
+              - cluster.local/ns/kubeflow/sa/ml-pipeline-ui
+      to:
+        - operation:
+            ports: ["8887", "8888"]
+      when:
+        - key: request.headers[kubeflow-userid]
+          values: ["*"]
+    - from:
+        - source:
+            principals: ["*"]
+      to:
+        - operation:
+            ports: ["8887", "8888"]
+      when:
+        - key: request.headers[kubeflow-userid]
+          notValues: ["*"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: ml-pipeline-transport
   namespace: kubeflow
 spec:
   selector:
     matchLabels:
       app: ml-pipeline
+  action: ALLOW
   rules:
-  - from:
-    - source:
-        principals:
-        - cluster.local/ns/kubeflow/sa/ml-pipeline
-        - cluster.local/ns/kubeflow/sa/ml-pipeline-ui
-        - cluster.local/ns/kubeflow/sa/ml-pipeline-persistenceagent
-        - cluster.local/ns/kubeflow/sa/ml-pipeline-scheduledworkflow
-        - cluster.local/ns/kubeflow/sa/ml-pipeline-viewer-crd-service-account
-        - cluster.local/ns/gateway-ml/sa/pipeline-runner
-        - cluster.local/ns/gateway-ml/sa/drift-check
-  - when:
-    - key: request.headers[kubeflow-userid]
-      notValues: ['*']
+    - from:
+        - source:
+            principals: [cluster.local/ns/kubeflow/sa/ml-pipeline-waypoint]
+      to:
+        - operation:
+            ports: ["8887", "8888"]
+    - to:
+        - operation:
+            ports: ["8443"]
