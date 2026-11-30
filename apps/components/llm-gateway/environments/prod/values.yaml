@@ -1,3 +1,0 @@
-jwt:
-  issuer: https://oidc.phuchoang.sbs
-  jwksUrl: https://oidc.phuchoang.sbs/openid/v1/jwks

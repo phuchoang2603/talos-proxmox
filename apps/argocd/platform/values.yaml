@@ -154,8 +154,6 @@ components:
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
     managedNamespaceMetadata:
       labels:
         istio.io/dataplane-mode: ambient
