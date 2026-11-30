@@ -1,6 +1,5 @@
 {{- $chat := .Values.models.chat }}
-{{- range $role, $model := dict "chat" $chat "embedding" .Values.models.embedding "decision" .Values.models.decision "candidate" .Values.models.candidate }}
-{{- if or (ne $role "candidate") $model.enabled }}
+{{- range $role, $model := dict "chat" $chat "embedding" .Values.models.embedding "decision" .Values.models.decision }}
 {{- $uri := printf "hf://%s:%s" $model.repo $model.revision }}
 ---
 apiVersion: serving.kserve.io/v1alpha2
@@ -78,5 +77,4 @@ spec:
           runAsNonRoot: true
           runAsUser: {{ $.Values.vllm.uid }}
           {{- include "platform-models.containerSecurity" $ | nindent 10 }}
-{{- end }}
 {{- end }}

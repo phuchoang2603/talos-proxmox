@@ -1,6 +1,5 @@
 {{- $gateway := .Values.gateway }}
 {{- $models := .Values.models }}
-{{- $candidate := $models.candidate }}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -28,14 +27,6 @@ spec:
           kind: AgentgatewayBackend
           name: {{ $models.chat.name }}
           namespace: {{ $models.namespace }}
-          {{- if $candidate.enabled }}
-          weight: {{ sub 100 ($candidate.weight | int) }}
-        - group: agentgateway.dev
-          kind: AgentgatewayBackend
-          name: {{ $candidate.name }}
-          namespace: {{ $models.namespace }}
-          weight: {{ $candidate.weight }}
-          {{- end }}
       timeouts:
         request: 300s
 ---

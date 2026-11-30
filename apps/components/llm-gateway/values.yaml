@@ -38,10 +38,9 @@ publicApi:
     - {name: customer-features, host: customer-features.phuchoang.sbs}
 models:
   namespace: models
-  chat: {name: qwen35-4b, inferencePool: qwen35-4b-inference-pool}
+  chat: {name: qwen35-4b}
   embedding: {name: qwen3-embedding, service: qwen3-embedding-kserve-workload-svc, port: 8000}
   decision: {name: d3-edge, service: d3-edge-kserve-workload-svc, port: 8000}
-  candidate: {enabled: false, name: qwen3-4b, weight: 100}
 pii:
   builtins: [CreditCard, Email]
   patterns:

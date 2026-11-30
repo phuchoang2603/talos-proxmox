@@ -1,7 +1,6 @@
 {{- $chat := .Values.models.chat }}
 {{- $embedding := .Values.models.embedding }}
 {{- $decision := .Values.models.decision }}
-{{- $candidate := .Values.models.candidate }}
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
@@ -52,22 +51,3 @@ spec:
         formats:
           - type: SystemOne
             path: /v1/systemone
-{{- if $candidate.enabled }}
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayBackend
-metadata:
-  name: {{ $candidate.name }}
-spec:
-  ai:
-    provider:
-      custom:
-        model: {{ $candidate.name }}
-        backendRef:
-          kind: Service
-          name: {{ $candidate.name }}-kserve-workload-svc
-          port: 8000
-        formats:
-          - type: Completions
-            path: /v1/chat/completions
-{{- end }}
