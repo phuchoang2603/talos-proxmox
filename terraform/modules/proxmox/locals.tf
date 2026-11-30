@@ -20,8 +20,12 @@ locals {
         kubelet = {
           image = "ghcr.io/siderolabs/kubelet:${var.kubernetes_version}"
           extraConfig = {
-            systemReserved = { cpu = "250m", memory = "1Gi" }
-            kubeReserved   = { cpu = "250m", memory = "512Mi" }
+            systemReserved               = { cpu = "250m", memory = "1Gi" }
+            kubeReserved                 = { cpu = "250m", memory = "512Mi" }
+            evictionHard                 = { "memory.available" = "300Mi" }
+            evictionSoft                 = { "memory.available" = "600Mi" }
+            evictionSoftGracePeriod      = { "memory.available" = "1m" }
+            mergeDefaultEvictionSettings = true
           }
           extraMounts = [{
             destination = "/var/mnt/local-path-provisioner"

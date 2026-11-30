@@ -50,8 +50,12 @@ locals {
       apiVersion = "v1alpha1"
       kind       = "KubeletConfig"
       config = {
-        systemReserved = { cpu = "250m", memory = "1Gi" }
-        kubeReserved   = { cpu = "250m", memory = "512Mi" }
+        systemReserved               = { cpu = "250m", memory = "1Gi" }
+        kubeReserved                 = { cpu = "250m", memory = "512Mi" }
+        evictionHard                 = { "memory.available" = "300Mi" }
+        evictionSoft                 = { "memory.available" = "600Mi" }
+        evictionSoftGracePeriod      = { "memory.available" = "1m" }
+        mergeDefaultEvictionSettings = true
       }
     }),
   ]
