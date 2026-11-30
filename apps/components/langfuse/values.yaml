@@ -6,7 +6,7 @@ clickhouse:
   storageSize: 10Gi
   resources:
     requests: {cpu: 250m}
-    limits: {memory: 784Mi}
+    limits: {memory: 2Gi}
 redisInstance:
   name: langfuse-redis
   image: quay.io/opstree/redis:v8.10.1

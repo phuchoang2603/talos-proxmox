@@ -12,6 +12,9 @@ spec:
       {{- toYaml . | nindent 6 }}
   {{- end }}
   imageName: ghcr.io/cloudnative-pg/postgresql:16.13
+  postgresql:
+    parameters:
+      shared_buffers: 64MB
   bootstrap:
     initdb:
       database: openmetadata
@@ -20,5 +23,5 @@ spec:
     storageClass: {{ .Values.storageClass | quote }}
     size: {{ .Values.postgresStorage }}
   resources:
-    requests: {cpu: 100m, memory: 80Mi}
-    limits: {memory: 80Mi}
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 256Mi}

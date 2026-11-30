@@ -7480,7 +7480,7 @@ spec:
           timeoutSeconds: 5
         resources:
           limits:
-            memory: 96Mi
+            memory: 128Mi
           requests:
             cpu: 10m
         securityContext:

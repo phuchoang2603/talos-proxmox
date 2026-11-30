@@ -55,7 +55,7 @@ spec:
         resources:
           limits:
             cpu: null
-            memory: 96Mi
+            memory: 128Mi
           requests:
             cpu: 10m
             memory: null
