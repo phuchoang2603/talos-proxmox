@@ -14,7 +14,6 @@ spec:
     - from:
         - source:
             principals:
-              - cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account
               - cluster.local/ns/kubeflow/sa/ml-pipeline-ui
       to:
         - operation:
@@ -24,7 +23,14 @@ spec:
           values: ["*"]
     - from:
         - source:
-            principals: ["*"]
+            principals:
+              - cluster.local/ns/kubeflow/sa/ml-pipeline
+              - cluster.local/ns/kubeflow/sa/ml-pipeline-ui
+              - cluster.local/ns/kubeflow/sa/ml-pipeline-persistenceagent
+              - cluster.local/ns/kubeflow/sa/ml-pipeline-scheduledworkflow
+              - cluster.local/ns/kubeflow/sa/ml-pipeline-viewer-crd-service-account
+              - cluster.local/ns/gateway-ml/sa/pipeline-runner
+              - cluster.local/ns/gateway-ml/sa/drift-check
       to:
         - operation:
             ports: ["8887", "8888"]

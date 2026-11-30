@@ -14,9 +14,9 @@ data:
             resources:
               requests:
                 cpu: 25m
-                memory: 64Mi
+                memory: 112Mi
               limits:
-                memory: 64Mi
+                memory: 112Mi
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
