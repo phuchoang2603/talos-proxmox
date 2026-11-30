@@ -17,6 +17,6 @@
     {"name": "db-ca", "mountPath": "/etc/db-ca", "readOnly": true}
   ]},
   {"op": "add", "path": "/spec/template/spec/volumes", "value": [
-    {"name": "db-ca", "secret": {"secretName": "kubeflow-registry-db-ca"}}
+    {"name": "db-ca", "secret": {"secretName": "kubeflow-db-ca"}}
   ]}
 ]

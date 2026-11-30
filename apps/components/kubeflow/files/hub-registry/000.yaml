@@ -234,7 +234,7 @@ spec:
       volumes:
       - name: db-ca
         secret:
-          secretName: kubeflow-registry-db-ca
+          secretName: kubeflow-db-ca
 ---
 apiVersion: apps/v1
 kind: Deployment

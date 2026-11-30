@@ -2769,7 +2769,7 @@ spec:
         - catalog
         env:
         - name: PGHOST
-          value: kubeflow-catalog-db-rw.kubeflow.svc
+          value: kubeflow-db-rw.kubeflow.svc
         - name: PGDATABASE
           value: catalog
         - name: PGSSLMODE
@@ -2883,4 +2883,4 @@ spec:
           secretName: skill-catalog-git-credentials
       - name: db-ca
         secret:
-          secretName: kubeflow-catalog-db-ca
+          secretName: kubeflow-db-ca

@@ -3,7 +3,7 @@ kind: Cluster
 metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
-  name: kubeflow-pipelines-db
+  name: kubeflow-db
   namespace: kubeflow
 spec:
   instances: 1
@@ -14,104 +14,48 @@ spec:
   {{- end }}
   resources:
     requests: {cpu: 50m}
-    limits: {memory: 96Mi}
+    limits: {memory: 400Mi}
+  postgresql:
+    parameters:
+      shared_buffers: 100MB
   bootstrap:
     initdb:
       database: mlpipeline
       owner: kfp
       secret:
         name: kubeflow-pipelines-db-credentials
-      postInitSQL:
-        - CREATE DATABASE cachedb OWNER kfp
-        - CREATE DATABASE metadb OWNER kfp
   managed:
     roles:
       - name: kfp
         login: true
         createdb: true
+        passwordSecret: {name: kubeflow-pipelines-db-credentials}
+      - name: katib
+        login: true
+        passwordSecret: {name: katib-postgres-secret}
+      - name: registry
+        login: true
+        passwordSecret: {name: kubeflow-registry-db-credentials}
+      - name: catalog
+        login: true
+        passwordSecret: {name: kubeflow-catalog-db-credentials}
   storage:
     storageClass: {{ .Values.storageClass | quote }}
-    size: {{ .Values.databaseStorage.pipelines }}
+    size: {{ .Values.databaseStorage | quote }}
+{{- range $db := list
+  (dict "name" "cachedb" "owner" "kfp")
+  (dict "name" "metadb" "owner" "kfp")
+  (dict "name" "katib" "owner" "katib")
+  (dict "name" "registry" "owner" "registry")
+  (dict "name" "catalog" "owner" "catalog") }}
 ---
 apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
+kind: Database
 metadata:
-  annotations:
-    argocd.argoproj.io/sync-wave: "-1"
-  name: kubeflow-katib-db
+  name: kubeflow-db-{{ $db.name }}
   namespace: kubeflow
 spec:
-  instances: 1
-  {{- with .Values.databaseNodeSelector }}
-  affinity:
-    nodeSelector:
-      {{- toYaml . | nindent 6 }}
-  {{- end }}
-  resources:
-    requests: {cpu: 50m}
-    limits: {memory: 96Mi}
-  bootstrap:
-    initdb:
-      database: katib
-      owner: katib
-      secret:
-        name: katib-postgres-secret
-  storage:
-    storageClass: {{ .Values.storageClass | quote }}
-    size: {{ .Values.databaseStorage.katib }}
-
----
-apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
-metadata:
-  annotations:
-    argocd.argoproj.io/sync-wave: "-1"
-  name: kubeflow-registry-db
-  namespace: kubeflow
-spec:
-  instances: 1
-  {{- with .Values.databaseNodeSelector }}
-  affinity:
-    nodeSelector:
-      {{- toYaml . | nindent 6 }}
-  {{- end }}
-  resources:
-    requests: {cpu: 50m}
-    limits: {memory: 96Mi}
-  bootstrap:
-    initdb:
-      database: registry
-      owner: registry
-      secret:
-        name: kubeflow-registry-db-credentials
-  storage:
-    storageClass: {{ .Values.storageClass | quote }}
-    size: {{ .Values.databaseStorage.registry }}
-
----
-apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
-metadata:
-  annotations:
-    argocd.argoproj.io/sync-wave: "-1"
-  name: kubeflow-catalog-db
-  namespace: kubeflow
-spec:
-  instances: 1
-  {{- with .Values.databaseNodeSelector }}
-  affinity:
-    nodeSelector:
-      {{- toYaml . | nindent 6 }}
-  {{- end }}
-  resources:
-    requests: {cpu: 50m}
-    limits: {memory: 256Mi}
-  bootstrap:
-    initdb:
-      database: catalog
-      owner: catalog
-      secret:
-        name: kubeflow-catalog-db-credentials
-  storage:
-    storageClass: {{ .Values.storageClass | quote }}
-    size: {{ .Values.databaseStorage.catalog }}
+  cluster: {name: kubeflow-db}
+  name: {{ $db.name }}
+  owner: {{ $db.owner }}
+{{- end }}

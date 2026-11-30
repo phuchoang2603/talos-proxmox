@@ -46,7 +46,7 @@ data:
   defaultSecurityContextRunAsUser: ""
   pipelineDb: mlpipeline
   postgresExtraParams: '{"sslmode":"verify-full","sslrootcert":"/etc/kfp-db-ca/ca.crt"}'
-  postgresHost: kubeflow-pipelines-db-rw
+  postgresHost: kubeflow-db-rw
   postgresPort: "5432"
   warning: |
     1. Do not use kubectl to edit this configmap, because some values are used
@@ -392,7 +392,7 @@ spec:
           items:
           - key: ca.crt
             path: ca.crt
-          secretName: kubeflow-pipelines-db-ca
+          secretName: kubeflow-db-ca
       - name: webhook-certs
         secret:
           secretName: kfp-api-webhook-cert

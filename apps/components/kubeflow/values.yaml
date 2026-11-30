@@ -34,8 +34,4 @@ gpuTraining:
     nvidia.com/gpu.present: 'true'
   tolerations: []
 
-databaseStorage:
-  pipelines: 35Gi
-  katib: 10Gi
-  registry: 10Gi
-  catalog: 10Gi
+databaseStorage: 65Gi

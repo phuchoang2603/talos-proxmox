@@ -723,7 +723,7 @@ spec:
               key: password
               name: katib-postgres-secret
         - name: KATIB_POSTGRESQL_DB_HOST
-          value: kubeflow-katib-db-rw
+          value: kubeflow-db-rw
         - name: KATIB_POSTGRESQL_DB_PORT
           value: "5432"
         - name: KATIB_POSTGRESQL_DB_DATABASE
