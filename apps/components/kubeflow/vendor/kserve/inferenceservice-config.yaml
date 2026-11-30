@@ -8,6 +8,20 @@ data:
     {
       "defaultDeploymentMode": "Standard"
     }
+  storageInitializer: |-
+    {
+        "image" : "kserve/storage-initializer:v0.21.0",
+        "memoryRequest": "100Mi",
+        "memoryLimit": "4Gi",
+        "cpuRequest": "100m",
+        "cpuLimit": "1",
+        "caBundleConfigMapName": "",
+        "caBundleVolumeMountPath": "/etc/ssl/custom-certs",
+        "enableModelcar": true,
+        "cpuModelcar": "10m",
+        "memoryModelcar": "15Mi",
+        "uidModelcar": 1010
+    }
   ingress: |-
     {
       "disableHTTPRouteTimeout": false,

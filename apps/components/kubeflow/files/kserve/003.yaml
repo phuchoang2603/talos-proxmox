@@ -7090,7 +7090,7 @@ data:
     {
         "image" : "kserve/storage-initializer:v0.21.0",
         "memoryRequest": "100Mi",
-        "memoryLimit": "1Gi",
+        "memoryLimit": "4Gi",
         "cpuRequest": "100m",
         "cpuLimit": "1",
         "caBundleConfigMapName": "",
