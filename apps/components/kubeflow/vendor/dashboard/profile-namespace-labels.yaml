@@ -6,6 +6,7 @@ metadata:
 data:
   namespace-labels.yaml: |
     istio.io/dataplane-mode: "ambient"
+    istio-injection: ""
     pod-security.kubernetes.io/enforce: "restricted"
     pod-security.kubernetes.io/enforce-version: "latest"
     pod-security.kubernetes.io/audit: "restricted"

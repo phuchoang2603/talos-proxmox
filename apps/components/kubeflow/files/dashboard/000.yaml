@@ -6309,6 +6309,7 @@ apiVersion: v1
 data:
   namespace-labels.yaml: |
     istio.io/dataplane-mode: "ambient"
+    istio-injection: ""
     pod-security.kubernetes.io/enforce: "restricted"
     pod-security.kubernetes.io/enforce-version: "latest"
     pod-security.kubernetes.io/audit: "restricted"
@@ -6325,7 +6326,7 @@ metadata:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: profile-controller
     app.kubernetes.io/part-of: kubeflow-dashboard
-  name: profiles-namespace-labels-data-g6h8hcc224
+  name: profiles-namespace-labels-data-7c458cc4m6
   namespace: kubeflow
 ---
 apiVersion: v1
@@ -6670,7 +6671,7 @@ spec:
       serviceAccountName: profiles-controller-service-account
       volumes:
       - configMap:
-          name: profiles-namespace-labels-data-g6h8hcc224
+          name: profiles-namespace-labels-data-7c458cc4m6
         name: namespace-labels
 ---
 apiVersion: cert-manager.io/v1
