@@ -5,6 +5,8 @@
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: jwt
 spec:
   targetRefs:
@@ -33,6 +35,8 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: llm
 spec:
   targetRefs:
@@ -72,6 +76,8 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: decision
 spec:
   targetRefs:
@@ -86,6 +92,8 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: screen
 spec:
   targetRefs:

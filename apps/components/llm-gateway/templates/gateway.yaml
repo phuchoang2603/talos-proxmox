@@ -1,6 +1,8 @@
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayParameters
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: {{ .Values.gateway.name }}
 spec:
   service:
@@ -17,6 +19,8 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: {{ .Values.gateway.name }}
 spec:
   gatewayClassName: {{ .Values.gateway.className }}

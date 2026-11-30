@@ -1,5 +1,12 @@
 apiVersion: v2
 name: platform-llm-gateway
-description: Model gateway (agentgateway) with JWT client auth, per-client limits, PII and screening policies
+description: Model gateway with the agentgateway controller, JWT client auth, per-client limits, PII and screening policies
 type: application
 version: 0.1.0
+dependencies:
+  - name: agentgateway-crds
+    version: v1.7.0
+    repository: oci://cr.agentgateway.dev/charts
+  - name: agentgateway
+    version: v1.7.0
+    repository: oci://cr.agentgateway.dev/charts

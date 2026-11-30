@@ -148,7 +148,7 @@ components:
   llm-gateway:
     path: apps/components/llm-gateway
     namespace: llm-gateway
-    syncWave: "3"
+    syncWave: "2"
     releaseName: llm-gateway
     clusters: [dev]
     valueFilesByCluster:
@@ -304,12 +304,6 @@ components:
         - environments/dev/values.yaml
       prod:
         - environments/prod/values.yaml
-  agentgateway:
-    path: apps/components/agentgateway
-    namespace: operators
-    syncWave: "3"
-    releaseName: agentgateway
-    clusters: [dev, prod]
   substrate-podcert:
     path: apps/components/substrate-podcert
     namespace: podcertificate-controller-system

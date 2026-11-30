@@ -19,6 +19,8 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: kagent-a2a
 spec:
   a2a:

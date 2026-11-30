@@ -4,6 +4,8 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: llm
 spec:
   parentRefs:
@@ -40,6 +42,8 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: decision
 spec:
   parentRefs:
@@ -59,6 +63,8 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: decision-screen
 spec:
   parentRefs:

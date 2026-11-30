@@ -50,6 +50,8 @@ tunnelRef:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   name: public-api-keys
 spec:
   targetRefs:
