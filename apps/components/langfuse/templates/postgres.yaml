@@ -16,4 +16,4 @@ spec:
     size: {{ .Values.databaseSize }}
   resources:
     requests: {cpu: 50m}
-    limits: {memory: 256Mi}
+    limits: {memory: 128Mi}

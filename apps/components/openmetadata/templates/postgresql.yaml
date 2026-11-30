@@ -20,5 +20,5 @@ spec:
     storageClass: {{ .Values.storageClass | quote }}
     size: {{ .Values.postgresStorage }}
   resources:
-    requests: {cpu: 100m, memory: 256Mi}
-    limits: {memory: 256Mi}
+    requests: {cpu: 100m, memory: 80Mi}
+    limits: {memory: 80Mi}

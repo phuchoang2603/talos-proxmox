@@ -22,10 +22,10 @@ flink-kubernetes-operator:
         requests:
           cpu: 10m
         limits:
-          memory: 512Mi
+          memory: 240Mi
   jvmArgs:
     operator: -Xmx512m
-    webhook: -Xmx256m
+    webhook: -Xmx160m
   podSecurityContext:
     runAsNonRoot: true
     seccompProfile:

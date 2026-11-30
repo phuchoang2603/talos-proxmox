@@ -56,4 +56,4 @@ spec:
     size: 2Gi
   resources:
     requests: {cpu: 25m}
-    limits: {memory: 256Mi}
+    limits: {memory: 112Mi}

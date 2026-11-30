@@ -25,9 +25,9 @@ kagent:
     resources:
       requests:
         cpu: 50m
-        memory: 192Mi
+        memory: 80Mi
       limits:
-        memory: 192Mi
+        memory: 80Mi
     metrics:
       enabled: true
       serviceMonitor:

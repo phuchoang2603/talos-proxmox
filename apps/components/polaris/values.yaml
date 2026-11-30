@@ -16,7 +16,7 @@ polaris:
     requests:
       cpu: 100m
     limits:
-      memory: 1536Mi
+      memory: 512Mi
   livenessProbe:
     initialDelaySeconds: 60
     failureThreshold: 6
@@ -24,7 +24,7 @@ polaris:
     initialDelaySeconds: 30
   extraEnv:
   - name: JAVA_TOOL_OPTIONS
-    value: -Xms256m -Xmx768m
+    value: -Xms128m -Xmx320m
   - name: AWS_WEB_IDENTITY_TOKEN_FILE
     value: /run/rustfs-token/token
   - name: AWS_ROLE_ARN

@@ -11,18 +11,18 @@ argo-cd:
   controller:
     env:
       - name: GOMEMLIMIT
-        value: 3GiB
+        value: 1600MiB
     resources:
       requests:
         cpu: 750m
       limits:
-        memory: 4Gi
+        memory: 2000Mi
   repoServer:
     resources:
       requests:
         cpu: 100m
       limits:
-        memory: 512Mi
+        memory: 192Mi
   server:
     resources:
       requests:

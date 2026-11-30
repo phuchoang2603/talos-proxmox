@@ -106,7 +106,7 @@ victoria-metrics-k8s-stack:
       requests:
         cpu: 50m
       limits:
-        memory: 1280Mi
+        memory: 608Mi
     sidecar:
       resources:
         requests:
@@ -156,7 +156,7 @@ victoria-metrics-k8s-stack:
         requests:
           cpu: 250m
         limits:
-          memory: 1280Mi
+          memory: 656Mi
   vmcluster:
     enabled: false
   vlsingle:
@@ -194,7 +194,7 @@ victoria-metrics-k8s-stack:
         requests:
           cpu: 25m
         limits:
-          memory: 256Mi
+          memory: 16Mi
   vtcluster:
     enabled: false
   vmagent:
@@ -226,7 +226,7 @@ victoria-metrics-k8s-stack:
         requests:
           cpu: 75m
         limits:
-          memory: 512Mi
+          memory: 288Mi
   vlagent:
     enabled: true
     spec:
@@ -239,7 +239,7 @@ victoria-metrics-k8s-stack:
         requests:
           cpu: 75m
         limits:
-          memory: 256Mi
+          memory: 128Mi
   alertmanager:
     enabled: true
     spec:
