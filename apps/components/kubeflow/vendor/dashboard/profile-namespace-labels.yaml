@@ -13,5 +13,4 @@ data:
     app.kubernetes.io/part-of: "kubeflow-profile"
     platform.phuchoang.sbs/tenant: "gateway"
     katib.kubeflow.org/metrics-collector-injection: "enabled"
-    pipelines.kubeflow.org/enabled: "true"
     serving.kubeflow.org/inferenceservice: "enabled"

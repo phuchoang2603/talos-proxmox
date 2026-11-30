@@ -14,25 +14,6 @@
 -}}
 apiVersion: v1
 data:
-  defaultPipelineRoot: s3://{{ .Values.objectStorage.bucket }}/{{ .Values.objectStorage.artifactPrefix }}
-  providers: |
-    s3:
-      default:
-        endpoint: {{ .Values.objectStorage.endpoint }}
-        disableSSL: false
-        region: {{ .Values.objectStorage.region }}
-        forcePathStyle: {{ .Values.objectStorage.forcePathStyle }}
-        credentials:
-          fromEnv: true
-kind: ConfigMap
-metadata:
-  labels:
-    application-crd-id: kubeflow-pipelines
-  name: kfp-launcher
-  namespace: kubeflow
----
-apiVersion: v1
-data:
   ALLOWED_ARTIFACT_ENDPOINTS: {{ .Values.objectStorage.endpoint }}
   ALLOWED_GCS_UNIVERSE_DOMAINS: googleapis.com
   ARCHIVED_RUNS_RETENTION_TIME: ""
@@ -175,6 +156,20 @@ spec:
               fieldPath: metadata.namespace
         - name: CLUSTER_DOMAIN
           value: cluster.local
+        - name: MULTIUSER
+          value: "true"
+        - name: KUBEFLOW_USERID_HEADER
+          valueFrom:
+            configMapKeyRef:
+              key: USERID_HEADER
+              name: pipeline-install-config
+        - name: KUBEFLOW_USERID_PREFIX
+          valueFrom:
+            configMapKeyRef:
+              key: USERID_PREFIX
+              name: pipeline-install-config
+        - name: DEFAULTPIPELINERUNNERSERVICEACCOUNT
+          value: pipeline-runner
         - name: OBJECTSTORECONFIG_BUCKETNAME
           valueFrom:
             configMapKeyRef:

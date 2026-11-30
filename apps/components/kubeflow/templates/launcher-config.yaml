@@ -1,0 +1,40 @@
+{{- if .Values.components.pipeline }}
+{{- range $namespace := concat (list "kubeflow") .Values.pipelineProfileNamespaces }}
+---
+apiVersion: v1
+data:
+  defaultPipelineRoot: s3://{{ $.Values.objectStorage.bucket }}/{{ $.Values.objectStorage.artifactPrefix }}
+  providers: |
+    s3:
+      default:
+        endpoint: {{ $.Values.objectStorage.endpoint }}
+        disableSSL: false
+        region: {{ $.Values.objectStorage.region }}
+        forcePathStyle: {{ $.Values.objectStorage.forcePathStyle }}
+        credentials:
+          fromEnv: true
+kind: ConfigMap
+metadata:
+  labels:
+    application-crd-id: kubeflow-pipelines
+  name: kfp-launcher
+  namespace: {{ $namespace }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: artifact-repositories
+  namespace: {{ $namespace }}
+  annotations:
+    workflows.argoproj.io/default-artifact-repository: default-v1
+data:
+  default-v1: |
+    archiveLogs: true
+    s3:
+      endpoint: {{ $.Values.objectStorage.host }}:443
+      bucket: {{ $.Values.objectStorage.bucket | quote }}
+      insecure: false
+      useSDKCreds: true
+      keyFormat: "{{ $.Values.objectStorage.artifactPrefix }}/private/{{`{{workflow.namespace}}`}}/{{`{{workflow.name}}`}}/{{`{{pod.name}}`}}"
+{{- end }}
+{{- end }}

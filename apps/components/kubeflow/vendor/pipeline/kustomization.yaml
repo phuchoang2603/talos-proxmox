@@ -3,9 +3,7 @@ kind: Kustomization
 namespace: kubeflow
 
 resources:
-  - https://github.com/kubeflow/pipelines//manifests/kustomize/env/cert-manager/platform-agnostic-k8s-native?ref=ceb76061bf268f3ca10d6611b4daf8e8c78e64b7
-  - https://github.com/kubeflow/pipelines//manifests/kustomize/base/pipeline/cluster-scoped?ref=ceb76061bf268f3ca10d6611b4daf8e8c78e64b7
-  - virtualservice.yaml
+  - https://github.com/kubeflow/pipelines//manifests/kustomize/env/cert-manager/platform-agnostic-multi-user-k8s-native?ref=ceb76061bf268f3ca10d6611b4daf8e8c78e64b7
 
 images:
   - name: ghcr.io/kubeflow/kfp-api-server
@@ -23,3 +21,4 @@ patches:
   - path: delete.yaml
   - path: ui.yaml
   - path: resources.yaml
+  - path: ml-pipeline-authorization.yaml

@@ -1,4 +1,7 @@
 storageClass: local-path
+
+pipelineProfileNamespaces:
+  - gateway-ml
 components:
   namespace: true
   roles: true
