@@ -16,21 +16,48 @@ spec:
       expression: object.spec.containers
     - name: initContainers
       expression: object.spec.?initContainers.orValue([])
-    - name: containerMemory
+    - name: exempt
       expression: >-
-        {{- include "resource-policy.memory" "containers" | nindent 8 }}
-    - name: initMemory
+        request.namespace == 'kube-system' ||
+        (has(object.metadata.labels) && object.metadata.labels.exists(k, k in {{ toJson .Values.guaranteedLabelKeys }}))
+    - name: requestPercent
       expression: >-
-        {{- include "resource-policy.memory" "initContainers" | nindent 8 }}
+        variables.exempt ? 100 : {{ .Values.memoryRequestPercent | int }}
+    - name: containerLimits
+      expression: >-
+        variables.containers.map(c,
+          has(c.resources.limits) && 'memory' in c.resources.limits ? c.resources.limits['memory'] : '')
+    - name: containerRequests
+      expression: >-
+        variables.containers.map(c,
+          has(c.resources.requests) && 'memory' in c.resources.requests ? c.resources.requests['memory'] : '')
+    - name: containerTargets
+      expression: >-
+        variables.containers.map(c,
+          has(c.resources.limits) && 'memory' in c.resources.limits
+            ? string(quantity(c.resources.limits['memory']).asInteger() * variables.requestPercent / 100) : '')
+    - name: initContainerLimits
+      expression: >-
+        variables.initContainers.map(c,
+          has(c.resources.limits) && 'memory' in c.resources.limits ? c.resources.limits['memory'] : '')
+    - name: initContainerRequests
+      expression: >-
+        variables.initContainers.map(c,
+          has(c.resources.requests) && 'memory' in c.resources.requests ? c.resources.requests['memory'] : '')
+    - name: initContainerTargets
+      expression: >-
+        variables.initContainers.map(c,
+          has(c.resources.limits) && 'memory' in c.resources.limits
+            ? string(quantity(c.resources.limits['memory']).asInteger() * variables.requestPercent / 100) : '')
   mutations:
     - patchType: JSONPatch
       jsonPatch:
         expression: >-
-          {{- include "resource-policy.patches" (dict "field" "containers" "list" "containers" "memory" "containerMemory") | nindent 10 }}
+          {{- include "resource-policy.patches" (dict "field" "containers" "list" "containers" "prefix" "container") | nindent 10 }}
     - patchType: JSONPatch
       jsonPatch:
         expression: >-
-          {{- include "resource-policy.patches" (dict "field" "initContainers" "list" "initContainers" "memory" "initMemory") | nindent 10 }}
+          {{- include "resource-policy.patches" (dict "field" "initContainers" "list" "initContainers" "prefix" "initContainer") | nindent 10 }}
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: MutatingAdmissionPolicyBinding

@@ -25,6 +25,9 @@ components:
     syncWave: "-5"
     releaseName: resource-policy
     clusters: [dev, prod]
+    valueFilesByCluster:
+      dev:
+        - environments/dev/values.yaml
   argocd-post:
     path: apps/components/argocd-post
     namespace: argo-cd

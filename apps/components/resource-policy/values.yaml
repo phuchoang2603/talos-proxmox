@@ -1,1 +1,6 @@
-{}
+memoryRequestPercent: 100
+guaranteedLabelKeys:
+  - cnpg.io/cluster
+  - clickhouse.altinity.com/chi
+  - strimzi.io/cluster
+  - redis_setup_type
