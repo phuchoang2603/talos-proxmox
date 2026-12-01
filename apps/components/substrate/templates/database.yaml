@@ -1,9 +1,9 @@
 {{- range $name, $entry := dict
-  "kagent-postgres-owner" (dict "user" "kagent_owner_user" "database" "agents")
-  "kagent-postgres-readwrite" (dict "user" "kagent_readwrite_user" "database" "agents")
-  "substrate-postgres-owner" (dict "user" "substrate_owner_user" "database" "agents")
-  "substrate-postgres-readwrite" (dict "user" "substrate_readwrite_user" "database" "agents")
-  "agentregistry-postgres-owner" (dict "user" "agentregistry_owner_user" "database" "agentregistry") }}
+  "kagent-postgres-owner" (dict "user" "kagent_owner_user" "database" "agents" "connection" "ownerConnectionString")
+  "kagent-postgres-readwrite" (dict "user" "kagent_readwrite_user" "database" "agents" "connection" "readWriteConnectionString")
+  "substrate-postgres-owner" (dict "user" "substrate_owner_user" "database" "agents" "connection" "ownerConnectionString")
+  "substrate-postgres-readwrite" (dict "user" "substrate_readwrite_user" "database" "agents" "connection" "readWriteConnectionString")
+  "agentregistry-postgres-owner" (dict "user" "agentregistry_owner_user" "database" "agentregistry" "connection" "ownerConnectionString") }}
 ---
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Password
@@ -31,8 +31,7 @@ spec:
       data:
         username: {{ $entry.user }}
         password: '{{ "{{ .password }}" }}'
-        ownerConnectionString: 'postgresql://{{ $entry.user }}:{{ "{{ .password }}" }}@agent-runtime-postgres-rw.ate-system.svc:5432/{{ $entry.database }}?sslmode=require'
-        readWriteConnectionString: 'postgresql://{{ $entry.user }}:{{ "{{ .password }}" }}@agent-runtime-postgres-rw.ate-system.svc:5432/{{ $entry.database }}?sslmode=require'
+        {{ $entry.connection }}: 'postgresql://{{ $entry.user }}:{{ "{{ .password }}" }}@agent-runtime-postgres-rw.ate-system.svc:5432/{{ $entry.database }}?sslmode=require'
   dataFrom:
     - sourceRef:
         generatorRef:
