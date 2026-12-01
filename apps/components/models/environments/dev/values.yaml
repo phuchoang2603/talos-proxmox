@@ -4,7 +4,7 @@ gpu:
         expression: "device.attributes['gpu.nvidia.com'].productName == 'NVIDIA GeForce RTX 5060 Ti'"
 models:
   chat:
-    gpuMemoryUtilization: "0.72"
+    gpuMemoryUtilization: "0.64"
     resources:
       requests: {cpu: 500m}
     schedulerResources:
