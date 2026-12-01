@@ -2,6 +2,7 @@ storageClass: local-path
 substrate:
   preview:
   - PerTemplateSnapshotLocation
+  - GoldenEgressPolicy
   rustfs:
     enabled: false
   ateApi:
