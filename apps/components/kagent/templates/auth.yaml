@@ -65,12 +65,6 @@ spec:
           values: [agentgateway]
     - from:
         - source:
-            principals: [cluster.local/ns/kagent/sa/kagent-controller]
-      to:
-        - operation:
-            paths: [/mcp, /mcp/*]
-    - from:
-        - source:
             principals: [cluster.local/ns/ate-system/sa/atenet-egress]
       to:
         - operation:
