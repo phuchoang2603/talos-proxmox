@@ -69,6 +69,7 @@ spec:
       to:
         - operation:
             paths:
+              - /kagent.runtime.v1.BootstrapService/*
               - /kagent.runtime.v1.TaskStoreService/*
               - /kagent.runtime.v1.MemoryService/*
       when:
