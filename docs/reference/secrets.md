@@ -36,7 +36,7 @@ Enter the keys in this table in Doppler by hand, in the listed configs, after fo
 | `CLOUD_PROVIDER` | Foundation | CI and platform select GCP or AWS |
 | `GRAFANA_ADMIN_PASSWORD` (both environments) | Operator | Grafana local admin login |
 | Application/database passwords, OIDC client secrets, signing keys and catalog credentials | Operator | Entered by hand per environment |
-| `OBJECT_<PURPOSE>_ACCESS_KEY_ID`, `OBJECT_<PURPOSE>_SECRET_ACCESS_KEY` (prod) | Foundation | Separate GCS HMAC or S3 IAM identities for training, artifacts, substrate and gateway; dev has none |
+| `OBJECT_<PURPOSE>_ACCESS_KEY_ID`, `OBJECT_<PURPOSE>_SECRET_ACCESS_KEY` (prod) | Foundation | Separate GCS HMAC or S3 IAM identities for training, artifacts, substrate and gateway; dev has only the Substrate RustFS identity |
 | `OBJECT_STORAGE_BUCKET`, `OBJECT_<PURPOSE>_BUCKET` (prod) | Foundation | GCP aliases all name the shared platform bucket; AWS retains separate purpose buckets |
 | `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_REGION` (prod) | Foundation | Selected cloud object-storage endpoint and signing region |
 
