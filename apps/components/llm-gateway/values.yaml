@@ -26,6 +26,7 @@ gateway:
 jwt:
   audience: llm-gateway
 # NOTE: Substrate actor JWTs carry sub actor/<atespace>/<name>; they are minted at the agents' egress gateway.
+# NOTE: agentgateway's remote JWKS fetch has no CA setting and the ate-idp serving certificate is cluster-internal, so the key set is pinned here. Rotation adds the new key here before Substrate signs with it.
 actorJwt:
   issuer: https://idp.ate-system.svc
   jwks: '{"keys":[{"kty":"EC","kid":"gINq9oxaiwfqVvPADAbnI9fSMO2bhK4YMAOBeiYh_VE","use":"sig","alg":"ES256","crv":"P-256","x":"UA33eYqwnRL18vQXdLjvYRloWXZ75jCv2eZa-Kw6f8w","y":"DhHXaJfU68Elbbz8zal5LrTXqQBedXdpJbsferwIw8I"}]}'
