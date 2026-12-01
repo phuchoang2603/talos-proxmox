@@ -338,10 +338,22 @@ components:
     releaseName: substrate-podcert
     clusters: [dev, prod]
     managedNamespaceMetadata: *substrateNamespace
+  substrate-atelet:
+    path: apps/components/substrate-atelet
+    namespace: ate-system
+    syncWave: "3"
+    releaseName: substrate-atelet
+    clusters: [dev, prod]
+    managedNamespaceMetadata: *substrateNamespace
+    valueFilesByCluster:
+      dev:
+        - environments/dev/values.yaml
+      prod:
+        - environments/prod/values.yaml
   substrate:
     path: apps/components/substrate
     namespace: ate-system
-    syncWave: "3"
+    syncWave: "4"
     releaseName: substrate
     clusters: [dev, prod]
     managedNamespaceMetadata: *substrateNamespace
@@ -353,7 +365,7 @@ components:
   kagent:
     path: apps/components/kagent
     namespace: kagent
-    syncWave: "4"
+    syncWave: "5"
     releaseName: kagent
     clusters: [dev, prod]
     managedNamespaceMetadata:
@@ -372,7 +384,7 @@ components:
   agentregistry:
     path: apps/components/agentregistry
     namespace: agentregistry
-    syncWave: "4"
+    syncWave: "5"
     releaseName: agentregistry
     clusters: [dev, prod]
     valueFilesByCluster:

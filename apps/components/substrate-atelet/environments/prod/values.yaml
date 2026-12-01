@@ -1,0 +1,15 @@
+substrate-atelet:
+  objectStorePlugin:
+    extraEnv:
+    - name: AWS_REGION
+      valueFrom:
+        secretKeyRef:
+          name: substrate-snapshots
+          key: region
+    - name: AWS_ENDPOINT_URL
+      valueFrom:
+        secretKeyRef:
+          name: substrate-snapshots
+          key: endpoint
+    - name: AWS_S3_USE_PATH_STYLE
+      value: 'true'

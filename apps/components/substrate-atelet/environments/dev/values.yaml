@@ -1,0 +1,11 @@
+substrate-atelet:
+  objectStore:
+    endpoint: http://rustfs.ate-system.svc:9000
+    region: us-east-1
+    pathStyle: true
+  objectStorePlugin:
+    extraEnv:
+    - name: AWS_ACCESS_KEY_ID
+      value: rustfsadmin
+    - name: AWS_SECRET_ACCESS_KEY
+      value: rustfsadmin
