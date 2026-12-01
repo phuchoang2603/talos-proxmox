@@ -1,0 +1,12 @@
+{{- if .Values.platformServices.openmetadata }}
+{{- range $id, $t := .Values.tenants }}
+{{- with $t.openmetadata }}
+{{- range $ns := .namespaces }}
+---
+{{ include "tenants.secretReader" (dict "source" "openmetadata" "consumer" $ns "secrets" (list "openmetadata-ingestion-bot")) }}
+---
+{{ include "tenants.kubernetesStore" (dict "source" "openmetadata" "consumer" $ns) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

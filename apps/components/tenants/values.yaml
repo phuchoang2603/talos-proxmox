@@ -1,6 +1,7 @@
 platformServices:
   clickhouse: true
   langfuse: true
+  openmetadata: true
   polaris: true
 
 resourceQuota:
@@ -90,6 +91,8 @@ tenants:
     langfuse:
       project: gateway
       namespace: gateway-agents
+    openmetadata:
+      namespaces: [gateway-data, gateway-llm]
     ml:
       namespace: gateway-ml
       owner: xuanphuc.a1gv@gmail.com
