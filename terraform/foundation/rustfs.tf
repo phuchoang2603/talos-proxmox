@@ -19,10 +19,12 @@ locals {
     ]
   }
 
-  workload_object_access = {
+  workload_object_access = merge({
     for entry in concat(flatten([for tenant in local.tenants : try(tenant.objectAccess, [])]), local.platform_object_access) :
     "system:serviceaccount:${entry.namespace}:${entry.serviceAccount}" => entry
-  }
+    }, {
+    "substrate-snapshots" = { prefixes = ["substrate/"], mode = "readwrite" }
+  })
 }
 
 resource "minio_s3_bucket" "platform" {
@@ -36,6 +38,29 @@ resource "minio_s3_bucket_versioning" "platform" {
   versioning_configuration {
     status = "Enabled"
   }
+}
+
+resource "minio_iam_user" "substrate_snapshots" {
+  name = "substrate-snapshots"
+}
+
+resource "minio_iam_user_policy_attachment" "substrate_snapshots" {
+  user_name   = minio_iam_user.substrate_snapshots.id
+  policy_name = minio_iam_policy.workload["substrate-snapshots"].id
+}
+
+resource "doppler_secret" "substrate_snapshots_access_key_id" {
+  project = doppler_project.this.name
+  config  = doppler_environment.this["dev"].slug
+  name    = "OBJECT_SUBSTRATE_ACCESS_KEY_ID"
+  value   = minio_iam_user.substrate_snapshots.id
+}
+
+resource "doppler_secret" "substrate_snapshots_secret_access_key" {
+  project = doppler_project.this.name
+  config  = doppler_environment.this["dev"].slug
+  name    = "OBJECT_SUBSTRATE_SECRET_ACCESS_KEY"
+  value   = minio_iam_user.substrate_snapshots.secret
 }
 
 resource "minio_iam_policy" "workload" {
