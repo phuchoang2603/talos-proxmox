@@ -30,7 +30,7 @@ tenants:
         mode: readwrite
       - namespace: gateway-data
         serviceAccount: flink
-        prefixes: [runs/payment-gateway/]
+        prefixes: [lakehouse/, runs/payment-gateway/]
         mode: readwrite
       - namespace: gateway-data
         serviceAccount: data-pipelines
