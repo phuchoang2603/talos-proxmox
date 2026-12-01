@@ -24,10 +24,5 @@ substrate:
       value: arn:aws:iam::000000000000:role/rustfs
     - name: AWS_ENDPOINT_URL_STS
       value: https://minio.home.phuchoang.sbs
-routerRequestParking:
-  budget: 30s
-  max: 1024
-  retryInterval: 100ms
-  retryFactor: 1.1
 databaseNodeSelector:
   talos.dev/capacity-type: on-demand

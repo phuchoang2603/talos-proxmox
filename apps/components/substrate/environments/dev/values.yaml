@@ -1,6 +1,1 @@
 serviceAccountIssuer: https://oidc-dev.phuchoang.sbs
-routerRequestParking:
-  budget: 30s
-  max: 1024
-  retryInterval: 100ms
-  retryFactor: 1.1
