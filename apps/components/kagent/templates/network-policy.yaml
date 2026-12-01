@@ -58,6 +58,12 @@ spec:
               app: atenet-egress
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: ate-system
+          podSelector:
+            matchLabels:
+              app: atenet-router
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: llm-gateway
           podSelector:
             matchLabels:
