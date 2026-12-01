@@ -2,14 +2,6 @@
   serviceAccount: ml-pipeline
   prefixes: [artifacts/kubeflow/]
   mode: readwrite
-- namespace: ate-system
-  serviceAccount: ate-api-server
-  prefixes: [substrate/]
-  mode: readwrite
-- namespace: ate-system
-  serviceAccount: atelet
-  prefixes: [substrate/]
-  mode: readwrite
 - namespace: langfuse
   serviceAccount: langfuse
   prefixes: [langfuse/]
