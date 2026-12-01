@@ -21,6 +21,7 @@ spec:
       openmetadata/readonly: 2
       openmetadata/allow_database_iceberg: 1
       openmetadata/show_data_lake_catalogs_in_system_tables: 1
+      openmetadata/s3_allow_server_credentials_in_user_queries: 1
       grafana/readonly: 2
       grafana/max_execution_time: 30
       grafana/max_memory_usage: 1073741824
@@ -32,6 +33,7 @@ spec:
       grafana/constraints/max_memory_usage/max: 1073741824
       grafana/constraints/max_result_rows/max: 100000
       marts/allow_database_iceberg: 1
+      marts/s3_allow_server_credentials_in_user_queries: 1
       marts/max_memory_usage: 1073741824
       marts/join_algorithm: full_sorting_merge
       marts/max_bytes_before_external_sort: 400000000
