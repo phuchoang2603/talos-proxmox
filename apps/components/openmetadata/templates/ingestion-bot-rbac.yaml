@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ingestion-bot-sync
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ingestion-bot-sync
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [{{ .Values.ingestionBot.secretName | quote }}]
+    verbs: [get, update, patch]
+  # NOTE: RBAC cannot scope create to a resource name, so this rule admits creating any Secret in this namespace.
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ingestion-bot-sync
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ingestion-bot-sync
+subjects:
+  - kind: ServiceAccount
+    name: ingestion-bot-sync

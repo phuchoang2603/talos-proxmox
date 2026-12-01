@@ -1,5 +1,10 @@
 dataNamespace: gateway-data
 storageClass: local-path
+ingestionBot:
+  image: docker.getcollate.io/openmetadata/ingestion:2.1.1@sha256:2aaf4e034268d3ba35fdc6996ee96b85c1ffc02c1ce9a1e6c94077148571212e
+  botName: ingestion-bot
+  secretName: openmetadata-ingestion-bot
+  secretKey: OPENMETADATA_TOKEN
 openmetadata:
   fullnameOverride: openmetadata
   openmetadata:
