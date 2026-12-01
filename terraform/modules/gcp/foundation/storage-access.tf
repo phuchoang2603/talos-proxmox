@@ -30,6 +30,7 @@ resource "google_storage_hmac_key" "objects" {
 locals {
   object_prefixes = {
     artifacts = ["artifacts/", "datasets/", "runs/"]
+    substrate = ["substrate/"]
   }
   object_secret_values = merge({
     OBJECT_STORAGE_BUCKET   = google_storage_bucket.objects["platform"].name
