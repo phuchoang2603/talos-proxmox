@@ -324,6 +324,13 @@ components:
         - environments/dev/values.yaml
       prod:
         - environments/prod/values.yaml
+  substrate-crds:
+    path: apps/components/substrate-crds
+    namespace: ate-system
+    syncWave: "2"
+    releaseName: substrate-crds
+    clusters: [dev, prod]
+    managedNamespaceMetadata: *substrateNamespace
   substrate-podcert:
     path: apps/components/substrate-podcert
     namespace: podcertificate-controller-system

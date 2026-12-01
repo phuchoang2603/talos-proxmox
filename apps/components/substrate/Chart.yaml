@@ -3,9 +3,6 @@ name: platform-substrate
 type: application
 version: 0.1.0
 dependencies:
-- name: substrate-crds
-  version: 1.0.1
-  repository: oci://ghcr.io/kagent-dev/substrate/helm
 - name: substrate
   version: 1.0.1
   repository: oci://ghcr.io/kagent-dev/substrate/helm

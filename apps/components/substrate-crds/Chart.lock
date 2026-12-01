@@ -1,0 +1,6 @@
+dependencies:
+- name: substrate-crds
+  repository: oci://ghcr.io/kagent-dev/substrate/helm
+  version: 1.0.1
+digest: sha256:27ec7bcaeb3dbcebf30513b001721dec2b8f95a6b4f7260ee71843550dae8195
+generated: "2026-12-01T00:47:57.344040356-05:00"
