@@ -16,7 +16,7 @@ spec:
       remoteRef:
         key: {{ $signing.remoteKey }}
 ---
-# NOTE: kagent runs trusted-proxy auth and does not verify this gateway JWT's signature. The trust boundary is the kagent-controller NetworkPolicy, which admits only the llm-gateway agentgateway pods. The signed JWT only carries the gateway identity claims. Replace it with a ServiceAccount token once agentgateway can send a projected token.
+# NOTE: kagent runs trusted-proxy auth and does not verify this gateway JWT's signature. The trust boundary is the kagent-controller NetworkPolicy, which admits only the kagent UI, Substrate's atenet-router and atenet-egress, and these agentgateway pods; any of them could assert these claims. The signed JWT only carries the gateway identity claims. Replace it with a ServiceAccount token once agentgateway can send a projected token.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
