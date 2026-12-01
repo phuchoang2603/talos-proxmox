@@ -44,7 +44,7 @@
 ## 7. Native-configuration sweep
 
 - [ ] 7.1 Replace the Kubeflow `ml-waypoint-seccomp` MutatingAdmissionPolicy with Istio's per-class waypoint defaults (a `gateway.istio.io/defaults-for-class: istio-waypoint` ConfigMap that sets `RuntimeDefault` seccomp). Verify on dev that a new waypoint pod gets RuntimeDefault with the policy removed.
-- [ ] 7.2 Review `platform-gpu-access`, `substrate-router-parking` and `substrate-egress-ambient` against the upstream values of the GPU operator and Substrate (DRA claim templates and tolerations in the workload templates, the Substrate router and egress chart settings). Remove each policy that a native setting covers and keep only the ones with no upstream option, giving the reason in the commit message. Verify the remaining policies have the matching render and dev behavior.
+- [ ] 7.2 Review the `platform-gpu-access` MutatingAdmissionPolicy in `apps/components/gpu-operator` against the upstream GPU operator values (DRA claim templates and tolerations in the workload templates). Remove it if a native setting covers it, giving the reason in the commit message, or keep it with the upstream gap recorded. The Substrate parking budget is the chart value `atenetRouter.requestParking.budget`, and the Substrate namespaces run outside ambient, so no Substrate admission policy remains to review. Verify the render and dev behavior of whatever remains.
 - [ ] 7.3 Replace the rendered `cloudflare-tunnel/files/cloudflare-operator.yaml` and its `replace` munging with the operator's upstream release manifests through a kustomize overlay that sets the namespace and names. Verify that the render diff shows only metadata changes and that tunnels stay connected on dev.
 
 ## 8. Rebuild and acceptance
