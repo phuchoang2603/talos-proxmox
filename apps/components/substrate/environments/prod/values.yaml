@@ -2,6 +2,8 @@ serviceAccountIssuer: https://oidc.phuchoang.sbs
 cloudObjectStorage: true
 storageClass: cloud-block
 substrate:
+  rustfs:
+    enabled: false
   ateApi:
     snapshotLocation: gs://talos-proxmox-prod-platform/substrate/
   objectStorePlugin:
@@ -18,11 +20,5 @@ substrate:
           key: endpoint
     - name: AWS_S3_USE_PATH_STYLE
       value: 'true'
-    - name: AWS_WEB_IDENTITY_TOKEN_FILE
-      value: /run/rustfs-token/token
-    - name: AWS_ROLE_ARN
-      value: arn:aws:iam::000000000000:role/rustfs
-    - name: AWS_ENDPOINT_URL_STS
-      value: https://minio.home.phuchoang.sbs
 databaseNodeSelector:
   talos.dev/capacity-type: on-demand
