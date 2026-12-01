@@ -7,7 +7,6 @@ spec:
   policyTypes:
     - Ingress
 ---
-# NOTE: 169.254.7.127/32 is the link-local probe source used by Istio ambient; it is admitted on each probed port so probes survive selector-based policies.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -27,8 +26,6 @@ spec:
           podSelector:
             matchLabels:
               app: istio-ingressgateway
-        - ipBlock:
-            cidr: 169.254.7.127/32
       ports:
         - protocol: TCP
           port: 8080
@@ -68,8 +65,6 @@ spec:
           podSelector:
             matchLabels:
               gateway.networking.k8s.io/gateway-name: agentgateway
-        - ipBlock:
-            cidr: 169.254.7.127/32
       ports:
         - protocol: TCP
           port: 8083
