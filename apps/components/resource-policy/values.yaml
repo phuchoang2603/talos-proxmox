@@ -1,5 +1,6 @@
 memoryRequestPercent: 100
 memoryLimitPercent: 100
+defaultMemory: 256Mi
 sizedAnnotation: platform.phuchoang.sbs/memory-sized
 guaranteedLabelKeys:
   - cnpg.io/cluster

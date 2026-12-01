@@ -6,7 +6,7 @@ Dev uses fixed Proxmox nodes only. Prod uses a fixed Talos control plane and Clu
 
 ## Schedule and observe workers
 
-Declare a memory limit and a CPU request; the `pod-resources` admission policy sets the memory request to `memoryRequestPercent` and the memory limit to `memoryLimitPercent` of the declared value (both 100 in prod; 50 and 200 in dev, so small services keep page cache for their own files) and removes CPU limits. Pods labelled `cnpg.io/cluster`, `clickhouse.altinity.com/chi`, `strimzi.io/cluster` or `redis_setup_type`, and pods in `kube-system`, keep request and limit at the declared value. Ordinary workloads may run on any eligible node. Stateful applications select `talos.dev/capacity-type: on-demand`. To require interruptible CPU capacity, use:
+Declare a memory limit and a CPU request; the `pod-resources` admission policy sets the memory request to `memoryRequestPercent` and the memory limit to `memoryLimitPercent` of the declared value, which is `defaultMemory` (256Mi) for a container that declares none (both 100 in prod; 50 and 200 in dev, so small services keep page cache for their own files) and removes CPU limits. Pods labelled `cnpg.io/cluster`, `clickhouse.altinity.com/chi`, `strimzi.io/cluster` or `redis_setup_type`, and pods in `kube-system`, keep request and limit at the declared value. Ordinary workloads may run on any eligible node. Stateful applications select `talos.dev/capacity-type: on-demand`. To require interruptible CPU capacity, use:
 
 ```yaml
 nodeSelector:

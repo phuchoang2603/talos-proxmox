@@ -33,10 +33,10 @@ spec:
         variables.exempt ? 100 : {{ .Values.memoryLimitPercent | int }}
     - name: containerDeclared
       expression: >-
-        {{- include "resource-policy.declared" "containers" | nindent 8 }}
+        {{- include "resource-policy.declared" (dict "list" "containers" "Values" .Values) | nindent 8 }}
     - name: initContainerDeclared
       expression: >-
-        {{- include "resource-policy.declared" "initContainers" | nindent 8 }}
+        {{- include "resource-policy.declared" (dict "list" "initContainers" "Values" .Values) | nindent 8 }}
   mutations:
     - patchType: JSONPatch
       jsonPatch:
