@@ -25,6 +25,7 @@ spec:
         serviceAccount:
           name: agentregistry-postgres-reader
 ---
+# NOTE: the chart takes one connection string and runs its migrations at startup, so the runtime uses the owner login. A readwrite login needs the migrations moved out of the server (SKIP_MIGRATIONS plus an owner-run migration step).
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
