@@ -13,9 +13,7 @@ kind: Namespace
 metadata:
   name: {{ $ns }}
   labels:
-    {{- if eq $profile "restricted" }}
-    istio.io/dataplane-mode: ambient
-    {{- end }}
+    istio.io/dataplane-mode: {{ ternary "ambient" "none" (eq $profile "restricted") }}
     platform.phuchoang.sbs/tenant: {{ $id }}
     pod-security.kubernetes.io/enforce: {{ $profile }}
     pod-security.kubernetes.io/audit: {{ $profile }}

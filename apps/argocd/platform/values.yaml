@@ -373,9 +373,8 @@ components:
         pod-security.kubernetes.io/enforce: privileged
         pod-security.kubernetes.io/audit: privileged
         pod-security.kubernetes.io/warn: privileged
-        istio.io/dataplane-mode: ambient
+        istio.io/dataplane-mode: none
         ate.dev/api-access: "true"
-        istio.io/use-waypoint: kagent-waypoint
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
@@ -387,6 +386,9 @@ components:
     syncWave: "5"
     releaseName: agentregistry
     clusters: [dev, prod]
+    managedNamespaceMetadata:
+      labels:
+        istio.io/dataplane-mode: none
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml

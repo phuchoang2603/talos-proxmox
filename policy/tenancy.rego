@@ -21,6 +21,6 @@ deny contains msg if {
 	input.kind == "Namespace"
 	object.get(input.metadata, ["labels", "platform.phuchoang.sbs/tenant"], "") != ""
 	input.metadata.labels["pod-security.kubernetes.io/enforce"] == "privileged"
-	object.get(input.metadata.labels, "istio.io/dataplane-mode", "") != ""
+	object.get(input.metadata.labels, "istio.io/dataplane-mode", "none") != "none"
 	msg := sprintf("Namespace %s: privileged tenant namespaces must stay outside the ambient mesh", [input.metadata.name])
 }
