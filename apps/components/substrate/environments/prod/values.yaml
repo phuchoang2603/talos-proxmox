@@ -1,24 +1,21 @@
 serviceAccountIssuer: https://oidc.phuchoang.sbs
-cloudObjectStorage: true
 storageClass: cloud-block
 substrate:
-  rustfs:
-    enabled: false
   ateApi:
-    snapshotLocation: gs://talos-proxmox-prod-platform/substrate/
+    snapshotLocation: s3://talos-proxmox-prod-platform/substrate/
   objectStorePlugin:
     extraEnv:
     - name: AWS_REGION
-      valueFrom:
-        secretKeyRef:
-          name: substrate-snapshots
-          key: region
+      value: auto
     - name: AWS_ENDPOINT_URL
-      valueFrom:
-        secretKeyRef:
-          name: substrate-snapshots
-          key: endpoint
+      value: https://storage.googleapis.com
     - name: AWS_S3_USE_PATH_STYLE
       value: 'true'
+    - name: AWS_ACCESS_KEY_ID
+      valueFrom:
+        secretKeyRef: {name: substrate-snapshots, key: AWS_ACCESS_KEY_ID}
+    - name: AWS_SECRET_ACCESS_KEY
+      valueFrom:
+        secretKeyRef: {name: substrate-snapshots, key: AWS_SECRET_ACCESS_KEY}
 databaseNodeSelector:
   talos.dev/capacity-type: on-demand
