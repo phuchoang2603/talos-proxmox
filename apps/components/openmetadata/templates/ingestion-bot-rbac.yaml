@@ -11,7 +11,7 @@ rules:
   - apiGroups: [""]
     resources: [secrets]
     resourceNames: [{{ .Values.ingestionBot.secretName | quote }}]
-    verbs: [get, update, patch]
+    verbs: [get, patch]
   # NOTE: RBAC cannot scope create to a resource name, so this rule admits creating any Secret in this namespace.
   - apiGroups: [""]
     resources: [secrets]

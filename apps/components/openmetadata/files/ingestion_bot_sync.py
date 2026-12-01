@@ -68,7 +68,7 @@ def read_bot_token():
     while True:
         try:
             token = bot_token(admin_token())
-        except OSError as error:
+        except (OSError, ValueError, KeyError, TypeError) as error:
             print(f"OpenMetadata not ready: {type(error).__name__}", flush=True)
             token = None
         if token:
