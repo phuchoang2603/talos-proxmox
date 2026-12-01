@@ -18,6 +18,13 @@ privilegedNamespace: &privileged
     pod-security.kubernetes.io/audit: privileged
     pod-security.kubernetes.io/warn: privileged
 
+substrateNamespace: &substrateNamespace
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged
+    istio.io/dataplane-mode: none
+
 components:
   resource-policy:
     path: apps/components/resource-policy
@@ -323,14 +330,14 @@ components:
     syncWave: "2"
     releaseName: substrate-podcert
     clusters: [dev, prod]
-    managedNamespaceMetadata: *privileged
+    managedNamespaceMetadata: *substrateNamespace
   substrate:
     path: apps/components/substrate
     namespace: ate-system
     syncWave: "3"
     releaseName: substrate
     clusters: [dev, prod]
-    managedNamespaceMetadata: *privileged
+    managedNamespaceMetadata: *substrateNamespace
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
