@@ -6,9 +6,6 @@ agentregistry:
   service:
     type: ClusterIP
     ports: {http: 12121, mcp: 31313}
-  resources:
-    requests: {cpu: 10m, memory: 64Mi}
-    limits: {memory: 64Mi}
   database:
     postgres:
       type: external
