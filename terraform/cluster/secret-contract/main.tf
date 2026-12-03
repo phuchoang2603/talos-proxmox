@@ -4,10 +4,7 @@ terraform {
   }
 }
 
-variable "project" {
-  type    = string
-  default = "talos-proxmox"
-}
+variable "project" { type = string }
 variable "config" { type = string }
 variable "secrets" {
   type      = map(object({ type = string, value = string }))
