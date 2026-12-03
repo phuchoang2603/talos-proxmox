@@ -30,17 +30,17 @@ terraform {
 provider "doppler" {}
 
 provider "kubernetes" {
-  host                   = local.kube_cluster.server
-  cluster_ca_certificate = base64decode(local.kube_cluster["certificate-authority-data"])
-  client_certificate     = base64decode(local.kube_user["client-certificate-data"])
-  client_key             = base64decode(local.kube_user["client-key-data"])
+  host                   = local.kube.host
+  cluster_ca_certificate = local.kube.cluster_ca_certificate
+  client_certificate     = local.kube.client_certificate
+  client_key             = local.kube.client_key
 }
 
 provider "helm" {
   kubernetes = {
-    host                   = local.kube_cluster.server
-    cluster_ca_certificate = base64decode(local.kube_cluster["certificate-authority-data"])
-    client_certificate     = base64decode(local.kube_user["client-certificate-data"])
-    client_key             = base64decode(local.kube_user["client-key-data"])
+    host                   = local.kube.host
+    cluster_ca_certificate = local.kube.cluster_ca_certificate
+    client_certificate     = local.kube.client_certificate
+    client_key             = local.kube.client_key
   }
 }
