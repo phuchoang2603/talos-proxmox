@@ -4,7 +4,7 @@ storageClass: local-path
 storageSize: 40Gi
 resources:
   requests: {cpu: 250m}
-  limits: {memory: 1536Mi}
+  limits: {memory: 2Gi}
 users: [admin, grafana, langfuse, marts, openmetadata]
 databases: [langfuse, marts, marts_benchmark]
 consumers:
