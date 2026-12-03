@@ -18,15 +18,8 @@ locals {
     yamlencode({
       machine = {
         kubelet = {
-          image = "ghcr.io/siderolabs/kubelet:${var.kubernetes_version}"
-          extraConfig = {
-            systemReserved               = { cpu = "250m", memory = "1Gi" }
-            kubeReserved                 = { cpu = "250m", memory = "512Mi" }
-            evictionHard                 = { "memory.available" = "300Mi" }
-            evictionSoft                 = { "memory.available" = "600Mi" }
-            evictionSoftGracePeriod      = { "memory.available" = "1m" }
-            mergeDefaultEvictionSettings = true
-          }
+          image       = "ghcr.io/siderolabs/kubelet:${var.kubernetes_version}"
+          extraConfig = yamldecode(file("${path.module}/../talos/kubelet-reservations.yaml"))
           extraMounts = [{
             destination = "/var/mnt/local-path-provisioner"
             type        = "bind"
