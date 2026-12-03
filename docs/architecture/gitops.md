@@ -45,7 +45,7 @@ The platform root installs Talos CCM before Argo CD so GCP cloud-node initializa
 
 ## Membership, overlays, and ordering
 
-The source of truth is [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml). Each component declares its `clusters`, destination namespace, source path, and sync wave. Helm is the default source and requires a release name; `valueFilesByCluster` selects optional environment overrides. Set `sourceType: kustomize` for a Git-owned Kustomization path instead of a Helm chart.
+The source of truth is [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml). Each component declares its `clusters`, destination namespace, source path, Helm release name, and sync wave; `valueFilesByCluster` selects optional environment overrides.
 
 | Wave | Components | Environments |
 | --- | --- | --- |

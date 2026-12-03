@@ -61,13 +61,6 @@
           "releaseName": {
             "type": "string"
           },
-          "sourceType": {
-            "type": "string",
-            "enum": [
-              "helm",
-              "kustomize"
-            ]
-          },
           "clusters": {
             "type": "array",
             "minItems": 1,
