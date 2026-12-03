@@ -1,4 +1,6 @@
 locals {
+  doppler_project = "talos-proxmox"
+
   secrets = data.doppler_secrets.this.map
 
   base_secrets = {
@@ -17,13 +19,13 @@ locals {
 }
 
 data "doppler_secrets" "this" {
-  project = var.doppler_project
-  config  = coalesce(var.doppler_config, var.env)
+  project = local.doppler_project
+  config  = var.env
 }
 
 module "generated_secrets" {
   source  = "./secret-contract"
-  project = "talos-proxmox"
+  project = local.doppler_project
   config  = var.env
   secrets = merge(local.base_secrets, local.cloud_secrets)
 }

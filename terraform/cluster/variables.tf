@@ -175,16 +175,6 @@ variable "aws_machine_type" {
   default = "m6a.xlarge"
 }
 
-variable "doppler_project" {
-  type    = string
-  default = "talos-proxmox"
-}
-
-variable "doppler_config" {
-  type    = string
-  default = null
-}
-
 variable "service_account_issuer" {
   type        = string
   description = "Stable public HTTPS issuer for Kubernetes service-account tokens"
