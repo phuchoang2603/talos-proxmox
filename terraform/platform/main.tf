@@ -12,10 +12,14 @@ locals {
     region   = nonsensitive(data.doppler_secrets.this.map.OBJECT_STORAGE_REGION)
   } : {}
 
-  secrets      = data.doppler_secrets.this.map
-  kubeconfig   = yamldecode(local.secrets.KUBECONFIG)
-  kube_cluster = local.kubeconfig.clusters[0].cluster
-  kube_user    = local.kubeconfig.users[0].user
+  secrets    = data.doppler_secrets.this.map
+  kubeconfig = yamldecode(local.secrets.KUBECONFIG)
+  kube = {
+    host                   = local.kubeconfig.clusters[0].cluster.server
+    cluster_ca_certificate = base64decode(local.kubeconfig.clusters[0].cluster["certificate-authority-data"])
+    client_certificate     = base64decode(local.kubeconfig.users[0].user["client-certificate-data"])
+    client_key             = base64decode(local.kubeconfig.users[0].user["client-key-data"])
+  }
 
   chart_versions = {
     for name, dir in local.chart_directories : name => yamldecode(file("${dir}/Chart.yaml")).version

@@ -1,8 +1,8 @@
 data "http" "apiserver_ready" {
-  url             = "${local.kube_cluster.server}/readyz"
-  ca_cert_pem     = base64decode(local.kube_cluster["certificate-authority-data"])
-  client_cert_pem = base64decode(local.kube_user["client-certificate-data"])
-  client_key_pem  = base64decode(local.kube_user["client-key-data"])
+  url             = "${local.kube.host}/readyz"
+  ca_cert_pem     = local.kube.cluster_ca_certificate
+  client_cert_pem = local.kube.client_certificate
+  client_key_pem  = local.kube.client_key
 
   retry {
     attempts     = 90
