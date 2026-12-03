@@ -19,6 +19,17 @@ resource "google_storage_bucket" "images" {
 locals {
   image_name = "talos-${replace(var.talos_version, ".", "-")}-${substr(talos_image_factory_schematic.default.id, 0, 12)}"
   image_key  = "${local.image_name}.tar.gz"
+
+  upload_image_script = <<-EOT
+    set -euo pipefail
+    if gcloud storage objects describe "$IMAGE_DEST" >/dev/null 2>&1; then
+      exit 0
+    fi
+    image_dir=$(mktemp -d)
+    trap 'rm -rf "$image_dir"' EXIT
+    curl -fsSL --retry 5 --retry-all-errors -o "$image_dir/talos.tar.gz" "$IMAGE_URL"
+    gcloud storage cp "$image_dir/talos.tar.gz" "$IMAGE_DEST"
+  EOT
 }
 
 resource "terraform_data" "image_upload" {
@@ -29,16 +40,7 @@ resource "terraform_data" "image_upload" {
       IMAGE_URL  = data.talos_image_factory_urls.default.urls.disk_image
       IMAGE_DEST = "gs://${google_storage_bucket.images.name}/${local.image_key}"
     }
-    command = <<-EOT
-      set -euo pipefail
-      if gcloud storage objects describe "$IMAGE_DEST" >/dev/null 2>&1; then
-        exit 0
-      fi
-      image_dir=$(mktemp -d)
-      trap 'rm -rf "$image_dir"' EXIT
-      curl -fsSL --retry 5 --retry-all-errors -o "$image_dir/talos.tar.gz" "$IMAGE_URL"
-      gcloud storage cp "$image_dir/talos.tar.gz" "$IMAGE_DEST"
-    EOT
+    command = local.upload_image_script
   }
 }
 
@@ -90,16 +92,7 @@ resource "terraform_data" "gpu_image_upload" {
       IMAGE_URL  = data.talos_image_factory_urls.gpu.urls.disk_image
       IMAGE_DEST = "gs://${google_storage_bucket.images.name}/${local.gpu_image_key}"
     }
-    command = <<-EOT
-      set -euo pipefail
-      if gcloud storage objects describe "$IMAGE_DEST" >/dev/null 2>&1; then
-        exit 0
-      fi
-      image_dir=$(mktemp -d)
-      trap 'rm -rf "$image_dir"' EXIT
-      curl -fsSL --retry 5 --retry-all-errors -o "$image_dir/talos.tar.gz" "$IMAGE_URL"
-      gcloud storage cp "$image_dir/talos.tar.gz" "$IMAGE_DEST"
-    EOT
+    command = local.upload_image_script
   }
 }
 
