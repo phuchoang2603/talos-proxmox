@@ -10,7 +10,7 @@ data "talos_machine_configuration" "worker" {
   kubernetes_version = var.kubernetes_version
   docs               = false
   examples           = false
-  config_patches = concat(module.talos.common_patches, local.cloud_patches, [
+  config_patches = concat(module.talos.common_patches, module.talos.cloud_provider_patches, [
     yamlencode({ apiVersion = "v1alpha1", kind = "KubeNodeConfig", labels = { "talos.dev/nodepool" = each.key, "talos.dev/capacity-type" = each.value.spot ? "spot" : "on-demand" } }),
     yamlencode({ apiVersion = "v1alpha1", kind = "KubeletConfig", config = { maxPods = 110, shutdownGracePeriod = "25s", shutdownGracePeriodCriticalPods = "5s" } }),
   ])

@@ -3,7 +3,7 @@ module "talos" {
   cluster_name           = var.cluster_name
   service_account_issuer = var.service_account_issuer
   controlplane_ips       = [google_compute_address.controlplane.address]
-  controlplane_nodes     = ["10.81.0.10"]
+  controlplane_nodes     = [local.controlplane_internal_ip]
 
   controlplane_schedulable = var.controlplane_schedulable
 
@@ -18,7 +18,7 @@ data "talos_machine_configuration" "controlplane" {
   kubernetes_version = var.kubernetes_version
   docs               = false
   examples           = false
-  config_patches = concat(module.talos.common_patches, module.talos.controlplane_patches, local.cloud_patches, local.controlplane_cloud_patches, [
+  config_patches = concat(module.talos.common_patches, module.talos.controlplane_patches, module.talos.cloud_provider_patches, module.talos.cloud_provider_controlplane_patches, [
     yamlencode({ machine = { certSANs = [google_compute_address.controlplane.address] } }),
     yamlencode({ apiVersion = "v1alpha1", kind = "KubeAPIServerConfig", certExtraSANs = [google_compute_address.controlplane.address] }),
     yamlencode({ apiVersion = "v1alpha1", kind = "KubeNodeConfig", labels = { "talos.dev/capacity-type" = "on-demand", "talos.dev/nodepool" = "controlplane" } }),
@@ -42,7 +42,7 @@ resource "google_compute_instance" "controlplane" {
   }
   network_interface {
     subnetwork = google_compute_subnetwork.cluster.id
-    network_ip = "10.81.0.10"
+    network_ip = local.controlplane_internal_ip
     access_config { nat_ip = google_compute_address.controlplane.address }
   }
   metadata = { "user-data" = data.talos_machine_configuration.controlplane.machine_configuration }

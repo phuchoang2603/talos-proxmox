@@ -20,3 +20,11 @@ output "controlplane_patches" {
 output "common_patches" {
   value = local.common_patches
 }
+
+output "cloud_provider_patches" {
+  value = local.cloud_provider_patches
+}
+
+output "cloud_provider_controlplane_patches" {
+  value = local.cloud_provider_controlplane_patches
+}

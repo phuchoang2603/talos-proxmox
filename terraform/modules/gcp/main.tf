@@ -10,12 +10,7 @@ locals {
   pools = merge({
     cpu = { min = var.worker_min, max = var.worker_max, spot = false, disk_type = "pd-balanced" }
   }, var.enable_spot ? { spot = { min = 0, max = var.spot_max, spot = true, disk_type = "pd-standard" } } : {})
-  cloud_patches = [
-    yamlencode({ apiVersion = "v1alpha1", kind = "KubeletConfig", extraArgs = { "cloud-provider" = "external" } }),
-  ]
-  controlplane_cloud_patches = [
-    yamlencode({ apiVersion = "v1alpha1", kind = "KubeTalosAPIAccessConfig", allowedRoles = ["os:reader"], allowedKubernetesNamespaces = ["kube-system"] }),
-  ]
+  controlplane_internal_ip = "10.81.0.10"
 }
 
 resource "google_service_account" "node" {
