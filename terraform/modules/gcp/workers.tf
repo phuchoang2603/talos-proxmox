@@ -1,14 +1,14 @@
 data "talos_machine_configuration" "worker" {
   for_each           = local.pools
   cluster_name       = var.cluster_name
-  cluster_endpoint   = "https://10.81.0.10:6443"
+  cluster_endpoint   = "https://${local.controlplane_internal_ip}:6443"
   machine_type       = "worker"
   machine_secrets    = module.talos.machine_secrets
   talos_version      = var.talos_version
   kubernetes_version = var.kubernetes_version
   docs               = false
   examples           = false
-  config_patches = concat(module.talos.common_patches, local.cloud_patches, [
+  config_patches = concat(module.talos.common_patches, module.talos.cloud_provider_patches, [
     yamlencode({ apiVersion = "v1alpha1", kind = "KubeNodeConfig", labels = {
       "talos.dev/nodepool"      = each.key
       "talos.dev/capacity-type" = each.value.spot ? "spot" : "on-demand"

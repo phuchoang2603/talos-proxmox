@@ -52,6 +52,12 @@ locals {
       config     = yamldecode(file("${path.module}/kubelet-reservations.yaml"))
     }),
   ]
+  cloud_provider_patches = [
+    yamlencode({ apiVersion = "v1alpha1", kind = "KubeletConfig", extraArgs = { "cloud-provider" = "external" } }),
+  ]
+  cloud_provider_controlplane_patches = [
+    yamlencode({ apiVersion = "v1alpha1", kind = "KubeTalosAPIAccessConfig", allowedRoles = ["os:reader"], allowedKubernetesNamespaces = ["kube-system"] }),
+  ]
 }
 
 data "talos_client_configuration" "this" {
