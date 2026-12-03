@@ -25,6 +25,13 @@ substrateNamespace: &substrateNamespace
     pod-security.kubernetes.io/warn: privileged
     istio.io/dataplane-mode: none
 
+restrictedAmbientNamespace: &restrictedAmbient
+  labels:
+    istio.io/dataplane-mode: ambient
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+
 components:
   resource-policy:
     path: apps/components/resource-policy
@@ -131,12 +138,7 @@ components:
     syncWave: "2"
     releaseName: polaris
     clusters: [dev]
-    managedNamespaceMetadata:
-      labels:
-        istio.io/dataplane-mode: ambient
-        pod-security.kubernetes.io/enforce: restricted
-        pod-security.kubernetes.io/audit: restricted
-        pod-security.kubernetes.io/warn: restricted
+    managedNamespaceMetadata: *restrictedAmbient
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
@@ -146,24 +148,14 @@ components:
     syncWave: "1"
     releaseName: clickhouse
     clusters: [dev]
-    managedNamespaceMetadata:
-      labels:
-        istio.io/dataplane-mode: ambient
-        pod-security.kubernetes.io/enforce: restricted
-        pod-security.kubernetes.io/audit: restricted
-        pod-security.kubernetes.io/warn: restricted
+    managedNamespaceMetadata: *restrictedAmbient
   langfuse:
     path: apps/components/langfuse
     namespace: langfuse
     syncWave: "2"
     releaseName: langfuse
     clusters: [dev]
-    managedNamespaceMetadata:
-      labels:
-        istio.io/dataplane-mode: ambient
-        pod-security.kubernetes.io/enforce: restricted
-        pod-security.kubernetes.io/audit: restricted
-        pod-security.kubernetes.io/warn: restricted
+    managedNamespaceMetadata: *restrictedAmbient
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
@@ -176,24 +168,14 @@ components:
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
-    managedNamespaceMetadata:
-      labels:
-        istio.io/dataplane-mode: ambient
-        pod-security.kubernetes.io/enforce: restricted
-        pod-security.kubernetes.io/audit: restricted
-        pod-security.kubernetes.io/warn: restricted
+    managedNamespaceMetadata: *restrictedAmbient
   models:
     path: apps/components/models
     namespace: models
     syncWave: "3"
     releaseName: models
     clusters: [dev]
-    managedNamespaceMetadata:
-      labels:
-        istio.io/dataplane-mode: ambient
-        pod-security.kubernetes.io/enforce: restricted
-        pod-security.kubernetes.io/audit: restricted
-        pod-security.kubernetes.io/warn: restricted
+    managedNamespaceMetadata: *restrictedAmbient
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
@@ -203,12 +185,7 @@ components:
     syncWave: "3"
     releaseName: openmetadata
     clusters: [dev, prod]
-    managedNamespaceMetadata:
-      labels:
-        istio.io/dataplane-mode: ambient
-        pod-security.kubernetes.io/enforce: restricted
-        pod-security.kubernetes.io/audit: restricted
-        pod-security.kubernetes.io/warn: restricted
+    managedNamespaceMetadata: *restrictedAmbient
     valueFilesByCluster:
       dev:
         - environments/dev/values.yaml
