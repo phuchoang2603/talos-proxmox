@@ -12,7 +12,10 @@ output "kubeconfig" {
 }
 
 output "controller_keys" {
-  value     = { for name, key in google_service_account_key.controller : name => base64decode(key.private_key) }
+  value = {
+    autoscaler = jsonencode({ "key.json" = base64decode(google_service_account_key.controller["autoscaler"].private_key) })
+    pd-csi     = jsonencode({ "cloud-sa.json" = base64decode(google_service_account_key.controller["pd-csi"].private_key) })
+  }
   sensitive = true
 }
 

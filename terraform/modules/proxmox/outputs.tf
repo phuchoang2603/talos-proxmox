@@ -19,12 +19,3 @@ output "kubeconfig" {
 output "controlplane_ips" {
   value = local.controlplane_ips
 }
-
-output "controller_keys" {
-  value     = {}
-  sensitive = true
-}
-
-output "autoscaler_groups" {
-  value = []
-}
