@@ -28,7 +28,7 @@ The [bootstrap chart](../../apps/argocd/bootstrap/) creates the `talos-proxmox` 
 | dev | `deploy/dev` | [`Deploy`](../../.github/workflows/deploy.yml) force-pushes it to the head of a trusted, non-draft repository PR after lint passes, and resets it to `main` after a merge |
 | prod | `main` | A change merges to `main` |
 
-The bootstrap chart's `targetRevision` is the only place the branch is named: `main` in [`values.yaml`](../../apps/argocd/bootstrap/values.yaml), `deploy/dev` in its [dev overlay](../../apps/argocd/bootstrap/environments/dev/values.yaml). The `platform` Application and every child it renders track the same ref, so a platform change reaches dev through Git alone, independent of **Provision**. With several PRs open, `deploy/dev` holds whichever was published last. Renovate branches do not publish.
+The bootstrap chart sets the effective ref: `main` in [`values.yaml`](../../apps/argocd/bootstrap/values.yaml), `deploy/dev` in its [dev overlay](../../apps/argocd/bootstrap/environments/dev/values.yaml). It passes `repoURL` and `targetRevision` to the `platform` Application as parameters, and the platform chart's own `main` default applies only to a standalone `helm template`. The `platform` Application and every child it renders track the same ref, so a platform change reaches dev through Git alone, independent of **Provision**. With several PRs open, `deploy/dev` holds whichever was published last. Renovate branches do not publish.
 
 ## One owner per resource
 
@@ -47,17 +47,7 @@ The platform root installs Talos CCM before Argo CD so GCP cloud-node initializa
 
 The source of truth is [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml). Each component declares its `clusters`, destination namespace, source path, Helm release name, and sync wave; `valueFilesByCluster` selects optional environment overrides.
 
-| Wave | Components | Environments |
-| --- | --- | --- |
-| -4 | Argo CD post-install resources and shared namespaces | dev, prod |
-| -3 | External Secrets Operator and Doppler ClusterSecretStore | dev, prod |
-| -2 | Istio ambient (base, istiod, CNI, ztunnel, ingress gateway) | dev, prod |
-| -1 | Metrics-server and shared Argo Workflows with the environment's data-workflow lifecycle guard | dev, prod |
-| 0 | local-path (dev) or GCE PD CSI (prod), auth, Spark operator, cert-manager, CNPG, Strimzi, Redis operator | dev, prod |
-| 1 | GPU operator, NVIDIA DRA | dev, prod |
-| 1 | Flink operator and observability | dev, prod |
-| 2 | Kubeflow and ML storage credentials, Polaris, Cloudflare operator and tunnel | dev, prod |
-| 3 | OpenMetadata | dev, prod |
+Each component's `syncWave` and `clusters` list are in `values.yaml`; that file is the only table of wave order and environment membership.
 
 Both environments run independent telemetry components and have no dependency on each other.
 
@@ -145,4 +135,4 @@ helm template platform apps/argocd/platform \
 
 For deployment status and UI addresses, use [cluster access](../operations/cluster-access.md).
 
-Both environments run Polaris in `polaris` and OpenMetadata in `openmetadata`, `ml` for Kubeflow/KServe and ML workloads, and `operators` for shared controllers, Argo Workflows and storage provisioners. Knative Serving/Eventing and Istio retain their upstream namespaces; auth, Argo CD, observability and Kubernetes system namespaces remain separate. Downstream applications create Spark/Flink jobs and their credentials in their tenant namespaces; the Spark operator watches `gateway-data` and `gateway-ml`, and the ClickHouse operator watches `clickhouse`, where the platform runs the shared instance.
+Both environments run OpenMetadata in `openmetadata`, `ml` for Kubeflow/KServe and ML workloads, and `operators` for shared controllers, Argo Workflows and storage provisioners. Dev alone runs Polaris in `polaris`. Istio retains its upstream namespace; auth, Argo CD, observability and Kubernetes system namespaces remain separate. Downstream applications create Spark/Flink jobs and their credentials in their tenant namespaces; the Spark operator watches `gateway-data` and `gateway-ml`, and the ClickHouse operator watches `clickhouse`, where the platform runs the shared instance.
