@@ -91,7 +91,7 @@ Push the reviewed configuration to `main`. **Deploy** lints every PR and push. F
 
 To build dev or update it manually, use **Actions → Provision → Run workflow**, select `main`, `dev`, and **apply**. Select **destroy** when you are done. The same workflow can also apply or destroy prod. A dispatch from another branch cannot provision.
 
-A green workflow means the OpenTofu applies completed. Check Argo CD convergence separately using [cluster access](docs/operations/cluster-access.md#check-convergence): the root Application and its children should become Synced and Healthy, including storage, Knative and Kubeflow.
+A green workflow means the OpenTofu applies completed. Check Argo CD convergence separately using [cluster access](docs/operations/cluster-access.md#check-convergence): the root Application and its children should become Synced and Healthy, including storage and Kubeflow.
 
 ## Run OpenTofu locally
 
