@@ -24,7 +24,6 @@
     gh
     awscli2
     google-cloud-sdk
-    azure-cli
 
     openspec
 
