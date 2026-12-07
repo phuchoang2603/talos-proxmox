@@ -11,6 +11,22 @@ spec:
         value: model-registry-service.kubeflow.svc.cluster.local:8080
       - name: ALLOWED_ARTIFACT_URI_PREFIXES
         value: {{ printf "s3://%s/" .Values.objectStorage.bucket | quote }}
+      # NOTE: KServe's Go S3 provider reads the region only from AWS_DEFAULT_REGION, uses AWS_ENDPOINT_URL for both S3 and STS, and spells its path-style switch S3_USER_VIRTUAL_BUCKET.
+      - name: AWS_WEB_IDENTITY_TOKEN_FILE
+        value: /run/rustfs-token/token
+      - name: AWS_ROLE_ARN
+        value: arn:aws:iam::000000000000:role/rustfs
+      - name: AWS_DEFAULT_REGION
+        value: {{ .Values.objectStorage.region | quote }}
+      - name: AWS_ENDPOINT_URL
+        value: {{ .Values.objectStorage.endpoint | quote }}
+      - name: S3_USER_VIRTUAL_BUCKET
+        value: {{ not .Values.objectStorage.forcePathStyle | quote }}
+    # NOTE: the InferenceService's ServingRuntime must declare the rustfs-token volume, a projected service account token for audience sts.rustfs; a ClusterStorageContainer cannot add pod volumes.
+    volumeMounts:
+      - name: rustfs-token
+        mountPath: /run/rustfs-token
+        readOnly: true
     resources:
       requests: {cpu: 100m}
       limits: {memory: 1Gi}
