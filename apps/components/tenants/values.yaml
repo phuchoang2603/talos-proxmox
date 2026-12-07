@@ -42,15 +42,7 @@ tenants:
         mode: readwrite
       - namespace: gateway-data
         serviceAccount: feast-apply
-        prefixes: [lakehouse/, runs/payment-gateway/feast/]
-        mode: readwrite
-      - namespace: gateway-data
-        serviceAccount: feature-writer
-        prefixes: [lakehouse/, runs/payment-gateway/feast/]
-        mode: readwrite
-      - namespace: gateway-data
-        serviceAccount: feast-server
-        prefixes: [runs/payment-gateway/feast/]
+        prefixes: [lakehouse/]
         mode: read
       - namespace: gateway
         serviceAccount: live-simulator
@@ -87,6 +79,7 @@ tenants:
       secrets: [clickhouse-admin, clickhouse-marts, clickhouse-openmetadata]
     secretShares:
       - {from: gateway-data, to: gateway-llm, secrets: [clickhouse-openmetadata]}
+      - {from: gateway-data, to: gateway-ml, secrets: [feast-registry-db]}
       - {from: gateway-agents, to: gateway-llm, secrets: [langfuse-api]}
     langfuse:
       project: gateway
