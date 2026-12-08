@@ -5,7 +5,7 @@ cilium:
       requests:
         cpu: 10m
       limits:
-        memory: 128Mi
+        memory: 256Mi
   ipam:
     mode: kubernetes
   kubeProxyReplacement: true
