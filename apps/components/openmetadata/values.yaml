@@ -136,8 +136,8 @@ opensearch:
   replicas: 1
   opensearchJavaOpts: -Xms1g -Xmx1g
   resources:
-    requests: {cpu: 50m, memory: 2Gi}
-    limits: {memory: 2Gi}
+    requests: {cpu: 50m}
+    limits: {memory: 3Gi}
   initResources:
     requests: {cpu: 10m}
     limits: {memory: 64Mi}
