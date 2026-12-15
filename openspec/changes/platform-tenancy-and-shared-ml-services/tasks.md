@@ -31,7 +31,7 @@
 - [ ] 4.4 Add an `llm-gateway` component: the Gateway with tenant-label `allowedRoutes`, model backends, JWT auth against the cluster JWKS with audience `llm-gateway`, per-`sub` rate limits, and PII and screening policies from `modelClients`. Verify the render has no API key Secret.
 - [ ] 4.5 Add a `models` component for the `LLMInferenceService`s and local model cache, and a `polaris` component with web-identity storage and generated tenant principals. Move `openmetadata` to its namespace. Verify each component lints.
 - [ ] 4.6 List every object-store client (Spark, Flink, Iceberg REST, ClickHouse S3, KFP, Langfuse, OpenMetadata, Substrate, Polaris) with its web-identity support and pinned version in the change notes. Verify each one supports web identity; if any does not, stop and report.
-- [x] 4.7 Set the Grafana sidecars and vmagent to select all namespaces. Verify the render.
+- [ ] 4.7 Set the Grafana dashboard sidecar to select all namespaces with a single `grafana.sidecar` key (`searchNamespace: ALL`). Verify the render.
 
 ## 5. Docs
 
@@ -43,7 +43,7 @@
 
 ## 7. Native-configuration sweep
 
-- [ ] 7.1 Replace the Kubeflow `ml-waypoint-seccomp` MutatingAdmissionPolicy with Istio's per-class waypoint defaults (a `gateway.istio.io/defaults-for-class: istio-waypoint` ConfigMap that sets `RuntimeDefault` seccomp). Verify on dev that a new waypoint pod gets RuntimeDefault with the policy removed.
+- [x] 7.1 Replace the Kubeflow `ml-waypoint-seccomp` MutatingAdmissionPolicy with the istiod value `gateways.seccompProfile.type: RuntimeDefault` (b4b01a5). Verify on dev that a waypoint pod gets RuntimeDefault with the policy removed.
 - [ ] 7.2 Review the `platform-gpu-access` MutatingAdmissionPolicy in `apps/components/gpu-operator` against the upstream GPU operator values (DRA claim templates and tolerations in the workload templates). Remove it if a native setting covers it, giving the reason in the commit message, or keep it with the upstream gap recorded. The Substrate parking budget is the chart value `atenetRouter.requestParking.budget`, and the Substrate namespaces run outside ambient, so no Substrate admission policy remains to review. Verify the render and dev behavior of whatever remains.
 - [ ] 7.3 Replace the rendered `cloudflare-tunnel/files/cloudflare-operator.yaml` and its `replace` munging with the operator's upstream release manifests through a kustomize overlay that sets the namespace and names. Verify that the render diff shows only metadata changes and that tunnels stay connected on dev.
 
