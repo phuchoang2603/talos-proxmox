@@ -15,6 +15,10 @@ istiod:
       resources:
         requests: {cpu: 100m, memory: 112Mi}
         limits: {memory: 112Mi}
+    waypoint:
+      resources:
+        requests: {cpu: 25m, memory: 112Mi}
+        limits: {memory: 112Mi}
   pilot:
     env:
       PILOT_ENABLE_AMBIENT: 'true'
