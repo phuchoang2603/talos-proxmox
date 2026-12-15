@@ -232,7 +232,7 @@ components:
   cnpg:
     path: apps/components/cnpg
     namespace: operators
-    syncWave: "0"
+    syncWave: "1"
     releaseName: cnpg
     clusters: [dev, prod]
   clickhouse-operator:
