@@ -16,7 +16,7 @@ The platform SHALL run one Langfuse instance in each environment, with durable s
 - **THEN** previously ingested traces and prompts remain available
 
 ### Requirement: Platform-run model gateway
-The platform SHALL run one model gateway in the `llm-gateway` namespace. It SHALL expose an OpenAI-compatible in-cluster endpoint for every shared model, with per-client rate limits, PII masking and request screening. The gateway SHALL authenticate a client by verifying a projected ServiceAccount token with the model-gateway audience against the cluster issuer. It SHALL authorize the client against the tenant inventory's list of model-gateway clients, expressed as namespace and ServiceAccount. No model-gateway API key SHALL exist.
+The platform SHALL run one model gateway in the `llm-gateway` namespace, exposing an OpenAI-compatible in-cluster endpoint for every shared model with per-client rate limits, PII masking and request screening. It SHALL authenticate a client by verifying a projected ServiceAccount token with the model-gateway audience against the cluster issuer, and authorize it against the tenant inventory's model-gateway clients, expressed as namespace and ServiceAccount. No model-gateway API key SHALL exist.
 
 #### Scenario: Tenant client calls a model
 - **WHEN** a listed tenant ServiceAccount calls the gateway with its projected token
