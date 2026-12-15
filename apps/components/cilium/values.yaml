@@ -13,7 +13,7 @@ cilium:
     requests:
       cpu: 150m
     limits:
-      memory: 768Mi
+      memory: 512Mi
   k8sServiceHost: localhost
   k8sServicePort: "7445"
   securityContext:
