@@ -14,7 +14,7 @@ argo-cd:
         value: 1600MiB
     resources:
       requests:
-        cpu: 750m
+        cpu: 200m
       limits:
         memory: 2000Mi
   repoServer:
