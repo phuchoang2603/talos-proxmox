@@ -1569,27 +1569,6 @@ metadata:
   namespace: kubeflow
 ---
 apiVersion: v1
-data:
-  deployment: |
-    spec:
-      template:
-        spec:
-          containers:
-          - name: istio-proxy
-            resources:
-              requests:
-                cpu: 25m
-                memory: 112Mi
-              limits:
-                memory: 112Mi
-kind: ConfigMap
-metadata:
-  annotations:
-    argocd.argoproj.io/sync-wave: "-1"
-  name: ml-pipeline-waypoint
-  namespace: kubeflow
----
-apiVersion: v1
 kind: Secret
 metadata:
   labels:
@@ -2241,11 +2220,6 @@ metadata:
   namespace: kubeflow
 spec:
   gatewayClassName: istio-waypoint
-  infrastructure:
-    parametersRef:
-      group: ""
-      kind: ConfigMap
-      name: ml-pipeline-waypoint
   listeners:
   - name: mesh
     port: 15008
