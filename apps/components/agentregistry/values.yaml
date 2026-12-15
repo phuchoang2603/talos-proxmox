@@ -1,6 +1,12 @@
 agentregistry:
   fullnameOverride: agentregistry
   image: {tag: "v0.4.0"}
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      memory: 128Mi
   rbac:
     watchedNamespaces: [gateway-agents]
   service:
