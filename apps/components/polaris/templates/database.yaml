@@ -6,6 +6,19 @@ metadata:
     argocd.argoproj.io/sync-wave: "-1"
 spec:
   instances: 1
+  {{- if .Values.postgresBackup }}
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: polaris-postgres
+  projectedVolumeTemplate:
+    sources:
+      - serviceAccountToken:
+          audience: sts.rustfs
+          expirationSeconds: 3600
+          path: object-identity/token
+  {{- end }}
   imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
   postgresql:
     parameters:
