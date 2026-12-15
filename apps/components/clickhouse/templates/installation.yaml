@@ -86,6 +86,21 @@ spec:
       mark_cache_size: 268435456
       uncompressed_cache_size: 0
       merge_tree/old_parts_lifetime: 60
+    files:
+      config.d/system_logs.xml: |
+        <clickhouse>
+          <metric_log remove="1"/>
+          <asynchronous_metric_log remove="1"/>
+          <trace_log remove="1"/>
+          <text_log remove="1"/>
+          <error_log remove="1"/>
+          <query_metric_log remove="1"/>
+          <processors_profile_log remove="1"/>
+          <opentelemetry_span_log remove="1"/>
+          <background_schedule_pool_log remove="1"/>
+          <query_views_log remove="1"/>
+          <blob_storage_log remove="1"/>
+        </clickhouse>
   templates:
     podTemplates:
       - name: clickhouse
