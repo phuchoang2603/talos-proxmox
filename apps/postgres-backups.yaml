@@ -1,0 +1,7 @@
+bucket: postgres-backups-dev
+clusters:
+  - {namespace: kubeflow, name: kubeflow-db}
+  - {namespace: langfuse, name: langfuse-postgres}
+  - {namespace: openmetadata, name: openmetadata-postgres}
+  - {namespace: polaris, name: polaris-postgres}
+  - {namespace: ate-system, name: agent-runtime-postgres}
