@@ -18,7 +18,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ $model.name }}-stage-{{ $pod | sha256sum | trunc 10 }}
+  name: {{ $model.name }}-stage-{{ printf "%s%v%v" $pod $.Values.modelStore.retries $.Values.modelStore.deadlineSeconds | sha256sum | trunc 10 }}
   namespace: {{ $.Values.namespace }}
   annotations:
     argocd.argoproj.io/sync-wave: "-1"

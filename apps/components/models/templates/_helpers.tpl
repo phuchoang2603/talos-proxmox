@@ -13,7 +13,6 @@ capabilities:
   drop: [ALL]
 {{- end -}}
 
-
 {{- define "platform-models.stagePod" -}}
 restartPolicy: Never
 automountServiceAccountToken: false
