@@ -1,13 +1,12 @@
 {{- $chat := .Values.models.chat }}
 {{- range $role, $model := dict "chat" $chat "embedding" .Values.models.embedding "decision" .Values.models.decision }}
-{{- $uri := printf "hf://%s:%s" $model.repo $model.revision }}
+{{- $uri := printf "pvc://model-store/%s/%s" $model.repo $model.revision }}
 ---
 apiVersion: serving.kserve.io/v1alpha2
 kind: LLMInferenceService
 metadata:
   name: {{ $model.name }}
   annotations:
-    llm.fraud-detection.dev/model-cache: {{ $uri | sha256sum | trunc 12 }}
     {{- if $model.stopped }}
     serving.kserve.io/stop: "true"
     {{- end }}
@@ -44,7 +43,7 @@ spec:
         resourceClaimName: {{ $.Values.gpu.resourceClaimName }}
     containers:
       - name: main
-        image: {{ $model.image | default $.Values.vllm.image }}
+        image: {{ $.Values.vllm.image }}
         command:
           - vllm
           - serve
