@@ -42,6 +42,7 @@ Dev was just rebuilt from scratch, so this is the moment to redraw the boundary 
 - `workload-object-identity`: short-lived, per-ServiceAccount object storage credentials issued from a Kubernetes identity.
 
 ### Modified Capabilities
+- `declarative-platform-bootstrap`: the `tenants` component and each platform component own their namespaces, and `argocd-post` owns only Argo CD access.
 - `doppler-secret-delivery`: Doppler holds only externally originated secrets, and internal credentials are generated in the cluster. A Doppler store is namespaced per tenant and exists only when the tenant needs one. There is no cross-project copying.
 - `ml-object-staging`: per-workload identity replaces purpose-scoped static keys and Doppler key handoff.
 - `iceberg-catalog`: Polaris runs only from the platform, in its own namespace.
