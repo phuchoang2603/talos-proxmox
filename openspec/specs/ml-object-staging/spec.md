@@ -6,7 +6,21 @@ Provide private, versioned cloud object storage and scoped workload access for i
 ## Requirements
 
 ### Requirement: Private regional staging storage
-Prod SHALL use one private encrypted versioned GCS object bucket shared by training, gateway, artifacts and Substrate, exposed through the XML/S3 compatibility API with purpose-scoped HMAC credentials. Its top-level prefixes SHALL match dev MinIO: artifacts/, datasets/, lakehouse/, runs/ and substrate/. Artifact object access SHALL be restricted to artifacts/, datasets/ and runs/; Substrate object access SHALL be restricted to substrate/. Bucket listing MAY expose object names outside those prefixes. Dev SHALL use existing MinIO without cloud object buckets. Retention SHALL preserve active table data and checkpoints. Talos GCE image assets SHALL be separately owned by foundation. Run objects SHALL remain retained until explicit application cleanup; S3 object-tag lifecycle rules SHALL NOT be assumed available.
+Prod SHALL use one private encrypted versioned GCS object bucket shared by training, gateway, artifacts and Substrate, exposed through the XML/S3 compatibility API with purpose-scoped HMAC credentials. Dev SHALL use existing MinIO without cloud object buckets. Talos GCE image assets SHALL be separately owned by foundation.
+
+#### Scenario: Prod bucket layout
+- **WHEN** prod object storage is provisioned
+- **THEN** one private encrypted versioned bucket serves all consumers through the S3 API, and dev uses MinIO with no cloud bucket
+
+### Requirement: Staging prefix layout and access
+Prod top-level prefixes SHALL match dev MinIO: artifacts/, datasets/, lakehouse/, runs/ and substrate/. Artifact object access SHALL be restricted to artifacts/, datasets/ and runs/; Substrate object access SHALL be restricted to substrate/. Bucket listing MAY expose object names outside those prefixes.
+
+#### Scenario: Substrate credential outside its prefix
+- **WHEN** the Substrate credential accesses an object outside substrate/
+- **THEN** the object store denies the request
+
+### Requirement: Staging retention
+Retention SHALL preserve active table data and checkpoints. Run objects SHALL remain retained until explicit application cleanup; S3 object-tag lifecycle rules SHALL NOT be assumed available.
 
 #### Scenario: Run cleanup
 - **WHEN** finished run objects expire
@@ -36,9 +50,7 @@ Object consumers SHALL use purpose-scoped credentials independent of CI, autosca
 - **THEN** GCP denies the request
 
 ### Requirement: Consumer storage handoff
-Both environments SHALL expose bucket, region, endpoint and prefix configuration through a common contract with private credentials. Prod paths MUST NOT point at dev MinIO. Object storage readiness SHALL NOT imply dataset completeness.
-
-Each application consumer's scoped object-storage credentials SHALL be delivered through that consumer's own Doppler project and secret store, not the platform's. The platform object-storage provisioner SHALL write a consumer's purpose-scoped keys into the consumer's Doppler project under key names the consumer reads directly, so that no consumer ExternalSecret references the platform's Doppler project or store for object credentials.
+Both environments SHALL expose bucket, region, endpoint and prefix configuration through a common contract with private credentials. Prod paths MUST NOT point at dev MinIO, and object storage readiness SHALL NOT imply dataset completeness. Each consumer's scoped object-storage keys SHALL be written to the consumer's own Doppler project under key names it reads directly, and delivered through its own platform-owned store, never through the platform project.
 
 #### Scenario: Prod storage configuration
 - **WHEN** a prod consumer starts

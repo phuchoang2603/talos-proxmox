@@ -18,7 +18,7 @@ The platform SHALL run VictoriaMetrics for metrics, VictoriaLogs for logs, and V
 - **THEN** results come from their own environment store
 
 ### Requirement: Telemetry collection in prod
-Each environment SHALL collect container logs from every node, node and kubelet resource metrics, cluster object metrics, and SHALL accept OTLP traces, cumulative metrics, and logs from applications at separate in-cluster HTTP endpoints. Collection MUST include GCP autoscaled workers while they exist. VMAgent and VTAgent SHALL accept application metrics and traces, remote-write them to their respective stores, and buffer pending writes on separate persistent volumes using the environment storage class. Each queue SHALL be bounded to 513 MiB per destination, survive pod restarts, and replay when the store recovers. VLAgent SHALL collect container logs. The platform MUST NOT run OpenTelemetry collectors or gateways.
+Each environment SHALL collect container logs from every node, including GCP autoscaled workers while they exist, plus node and kubelet resource metrics and cluster object metrics. It SHALL accept OTLP traces, cumulative metrics, and logs from applications at separate in-cluster HTTP endpoints. VLAgent SHALL collect container logs. The platform MUST NOT run OpenTelemetry collectors or gateways.
 
 #### Scenario: Application sends OTLP
 - **WHEN** a prod workload exports OTLP over HTTP/protobuf to the matching in-cluster signal endpoint
@@ -31,6 +31,13 @@ Each environment SHALL collect container logs from every node, node and kubelet 
 #### Scenario: Cluster state
 - **WHEN** a node's resource usage changes
 - **THEN** the node, pod, and container metrics appear in the store
+
+### Requirement: Durable telemetry write queues
+VMAgent and VTAgent SHALL accept application metrics and traces and remote-write them to their respective stores, buffering pending writes on separate persistent volumes using the environment storage class. Each queue SHALL be bounded to 513 MiB per destination, survive pod restarts, and replay when the store recovers.
+
+#### Scenario: Store unavailable
+- **WHEN** a store is unreachable and later recovers
+- **THEN** the agent holds pending writes in its bounded queue, including across a pod restart, and replays them to the store
 
 ### Requirement: Telemetry source labels
 Agents SHALL label collected logs and scraped metrics with their own cluster and environment. Applications SHALL set the cluster and environment resource attributes when exporting directly.
@@ -62,7 +69,7 @@ The stores SHALL keep logs, metrics, and traces for 3 days and delete older data
 - **THEN** new inserts fail visibly at the exporter instead of the node's disk filling completely
 
 ### Requirement: Telemetry UI access
-The platform SHALL serve Grafana in both environments at their own public hostnames through their own tunnels and internally through ClusterIP Services. Both environments SHALL support management port-forward and SHALL NOT provision UI LoadBalancer Services. The UI SHALL support searching logs and traces, querying metrics, and navigating between a trace and its logs, and SHALL provide the Kubernetes and Victoria dashboards shipped with the stack. The UI MUST require a login through Dex or with the admin password at both addresses. It MUST NOT allow anonymous access or password sign-up, and it MUST create accounts only for Dex identities it maps to a role.
+The platform SHALL serve Grafana in both environments at their own public hostnames through their own tunnels and internally through ClusterIP Services, with management port-forward and no UI LoadBalancer Services. The UI SHALL support searching logs and traces, querying metrics, navigating between a trace and its logs, and the Kubernetes and Victoria dashboards shipped with the stack.
 
 #### Scenario: Operator opens the UI
 - **WHEN** an operator uses the UI through management port-forward and logs in with the admin credential
@@ -75,6 +82,9 @@ The platform SHALL serve Grafana in both environments at their own public hostna
 #### Scenario: Trace to logs
 - **WHEN** an operator opens a trace whose spans share a trace ID with log records
 - **THEN** the UI shows those log records
+
+### Requirement: Telemetry UI authentication
+The UI MUST require a login through Dex or with the admin password at both addresses. It MUST NOT allow anonymous access or password sign-up, and it MUST create accounts only for Dex identities it maps to a role.
 
 #### Scenario: Unauthenticated visitor
 - **WHEN** a visitor opens either address without logging in or tries to create an account with a password

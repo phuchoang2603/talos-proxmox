@@ -38,17 +38,11 @@ The platform SHALL store generated and operator-issued credentials in the matchi
 - **THEN** that key is deleted from the Doppler configs that held it
 
 ### Requirement: Clusters receive secrets only through the secret store
-Every Kubernetes Secret derived from Doppler SHALL be produced by External Secrets Operator from a secret store, except the bootstrap authentication Secret required by each store and the production autoscaler's GCP credential Secret. The platform root SHALL create and own every store authentication Secret and the autoscaler credential Secret; ESO MUST NOT also manage them. Each store's credential MUST be a read-only Doppler token scoped to exactly one project and config, and read-only Doppler tokens MUST be the only Doppler credentials placed in the cluster. No provisioning step outside the platform root MAY create a Secret from secret values.
-
-The platform SHALL own one `ClusterSecretStore` per Doppler project consumed in the cluster: the platform's own project, and one per application consumer. Each consumer store SHALL be scoped by namespace conditions to that consumer's namespaces, and authenticated by a read-only token for that consumer's Doppler project. A consumer SHALL NOT declare its own store or provision its own store token; it references a platform-owned store by name.
+Every Kubernetes Secret derived from Doppler SHALL be produced by External Secrets Operator from a secret store, except the bootstrap authentication Secret required by each store and the production autoscaler's GCP credential Secret. The platform root SHALL create and own every store authentication Secret and the autoscaler credential Secret; ESO MUST NOT also manage them. No provisioning step outside the platform root MAY create a Secret from secret values.
 
 #### Scenario: Bootstrap store authentication
 - **WHEN** the platform root provisions a fresh environment before ESO is running
 - **THEN** it creates each store's read-only token Secret in `kube-system` from the matching `ESO_*_DOPPLER_TOKEN`, and all application Secrets other than the autoscaler credential remain ESO-owned
-
-#### Scenario: Consumer store ownership
-- **WHEN** an application consumer is deployed by its own Argo CD
-- **THEN** no store or `doppler-token` Secret is created by the consumer, and its ExternalSecrets resolve against a platform-owned `ClusterSecretStore` scoped to that consumer's namespaces
 
 #### Scenario: Autoscaler credential
 - **WHEN** the platform root installs the autoscaler
@@ -58,9 +52,19 @@ The platform SHALL own one `ClusterSecretStore` per Doppler project consumed in 
 - **WHEN** the Cloudflare tunnel, observability, or telemetry agent component is synced by Argo CD
 - **THEN** its Secrets are created by ExternalSecrets from the Doppler store, and no workflow writes those Secrets directly
 
+### Requirement: Secret store tokens are read-only and scoped
+Each store's credential MUST be a read-only Doppler token scoped to exactly one project and config, and read-only Doppler tokens MUST be the only Doppler credentials placed in the cluster.
+
 #### Scenario: Store token scope
 - **WHEN** a store's token is used to write, or to read a different project or config than the one it is scoped to
 - **THEN** Doppler rejects the request
+
+### Requirement: Platform-owned consumer stores
+The platform SHALL own one `ClusterSecretStore` per Doppler project consumed in the cluster: its own project, and one per application consumer. Each consumer store SHALL be scoped by namespace conditions to that consumer's namespaces and authenticated by a read-only token for that consumer's Doppler project. A consumer SHALL NOT declare its own store or provision its own store token; it references a platform-owned store by name.
+
+#### Scenario: Consumer store ownership
+- **WHEN** an application consumer is deployed by its own Argo CD
+- **THEN** no store or `doppler-token` Secret is created by the consumer, and its ExternalSecrets resolve against a platform-owned `ClusterSecretStore` scoped to that consumer's namespaces
 
 ### Requirement: Credential separation
 The platform SHALL keep these credentials distinct from one another:
@@ -70,22 +74,25 @@ The platform SHALL keep these credentials distinct from one another:
 - CI Doppler tokens;
 - secret-store read tokens.
 
-A credential MUST NOT be reused for another purpose. CI Doppler tokens and store tokens MUST each be scoped to one environment config. The HCP Terraform token MAY be shared by both environments, because the free tier cannot scope it to workspaces; each root MUST instead refuse to plan when its selected workspace belongs to a different environment.
+A credential MUST NOT be reused for another purpose. CI Doppler tokens and store tokens MUST each be scoped to one environment config.
 
 #### Scenario: Backend access
 - **WHEN** OpenTofu initializes a remote-state root
 - **THEN** it authenticates to HCP Terraform with the HCP Terraform token only, and never with CI OIDC or autoscaler GCP credentials
 
-#### Scenario: Workspace mismatch
-- **WHEN** a cluster or platform plan runs with `env` set to one environment and the workspace of the other
-- **THEN** OpenTofu fails before planning any change
-
 #### Scenario: Autoscaler scope
 - **WHEN** the production autoscaler's GCP key is used
 - **THEN** it can inspect project Compute inventory and resize/remove workers through the configured production MIGs, with no object-storage access
 
+### Requirement: Shared state token is workspace-checked
+The HCP Terraform token MAY be shared by both environments, because the free tier cannot scope it to workspaces; each root MUST instead refuse to plan when its selected workspace belongs to a different environment.
+
+#### Scenario: Workspace mismatch
+- **WHEN** a cluster or platform plan runs with `env` set to one environment and the workspace of the other
+- **THEN** OpenTofu fails before planning any change
+
 ### Requirement: Secret changes reach the cluster declaratively
-When a secret value changes in Doppler, the derived Kubernetes Secret SHALL update within the store refresh interval. Workloads that read secrets only at startup SHALL use the new value after a restart triggered from Argo CD. Rotating an OpenTofu-generated credential MUST require only OpenTofu applies and, where needed, that Argo CD restart, with no kubectl or cloud CLI step. Rotating the autoscaler key MUST require only the cluster and platform applies, which restart the autoscaler with the new key.
+When a secret value changes in Doppler, the derived Kubernetes Secret SHALL update within the store refresh interval, and workloads that read secrets only at startup SHALL use the new value after a restart triggered from Argo CD. Rotating an OpenTofu-generated credential MUST require only OpenTofu applies and, where needed, that restart, with no kubectl or cloud CLI step. Rotating the autoscaler key MUST require only the cluster and platform applies, which restart the autoscaler.
 
 #### Scenario: Rotate autoscaler key
 - **WHEN** an operator replaces the autoscaler access key through the cluster root and the platform root is then applied

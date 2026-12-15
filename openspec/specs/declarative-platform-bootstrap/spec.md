@@ -45,32 +45,31 @@ Each environment SHALL use an independent Talos identity, credentials, namespace
 - **THEN** it holds no credentials for the other environment
 
 ### Requirement: Single declarative owner per component
-Each infrastructure resource, cluster component, and secret SHALL have exactly one declarative owner:
+Each infrastructure resource, cluster component, and secret SHALL have exactly one declarative owner, and no component MAY be managed by both OpenTofu and Argo CD:
 - the foundation root owns account, identity, and secret-store setup;
 - the cluster root owns machines and generated credentials;
-- the platform root owns Gateway API CRDs, Cilium, Talos CCM, secret-store bootstrap credentials, Cluster Autoscaler in prod only and Argo CD with its AppProject and root Application;
-- the environment's Argo CD owns Istio, the Cloudflare operator/CRDs/ClusterTunnel, Argo CD OAuth/tunnel access and other applications.
-
-Kubeflow SHALL own the ML training object-storage ExternalSecret. The `argocd-post` chart SHALL own shared namespace declarations and Argo CD OIDC/tunnel access. No standalone ML access or namespace Application SHALL be required.
-
-No component MAY be managed by both OpenTofu and Argo CD. No UI Gateway or HTTPRoute SHALL be rendered by the bootstrap chart.
-
-Gateway API CRDs SHALL be installed from a pinned Helm chart archive committed to Git. Cilium SHALL use `kube-system` for its namespaced resources. Charts and releases SHALL handle any additional namespace they require declaratively; provisioning MUST NOT create per-component namespaces through scripts. Cluster-scoped Cilium resources remain cluster-scoped.
-
-#### Scenario: Pre-GitOps components
-- **WHEN** the platform root is applied to an environment
-- **THEN** it installs Gateway API CRDs, Cilium, Talos CCM, the bootstrap token Secret, Cluster Autoscaler in prod only and Argo CD with its root Application, without UI LoadBalancer Services or a bootstrap dependency on ESO/Cloudflare CRDs
+- the platform root owns Gateway API CRDs, Cilium, Talos CCM, secret-store bootstrap credentials, Cluster Autoscaler in prod only and Argo CD with its AppProject and root Application.
 
 #### Scenario: Drift on an Argo-owned component
 - **WHEN** an Argo-owned component is changed in Git
 - **THEN** only Argo CD reconciles it, and the next OpenTofu plan shows no change for it
 
+### Requirement: Argo CD-owned namespaces and secrets
+The environment's Argo CD SHALL own Istio, the Cloudflare operator/CRDs/ClusterTunnel, Argo CD OAuth/tunnel access and other applications. Kubeflow SHALL own the ML training object-storage ExternalSecret. The `argocd-post` chart SHALL own shared namespace declarations and Argo CD OIDC/tunnel access. No standalone ML access or namespace Application SHALL be required. No UI Gateway or HTTPRoute SHALL be rendered by the bootstrap chart.
+
 #### Scenario: UI publishing
 - **WHEN** the environment tunnel routes reconcile
 - **THEN** Argo CD and Grafana use their environment hostnames backed by ClusterIP Services, with management port-forward available
 
+### Requirement: Declarative pre-GitOps components
+Gateway API CRDs SHALL be installed from a pinned Helm chart archive committed to Git. Cilium SHALL use `kube-system` for its namespaced resources, and cluster-scoped Cilium resources remain cluster-scoped. Charts and releases SHALL handle any additional namespace they require declaratively; provisioning MUST NOT create per-component namespaces through scripts.
+
+#### Scenario: Pre-GitOps components
+- **WHEN** the platform root is applied to an environment
+- **THEN** it installs Gateway API CRDs, Cilium, Talos CCM, the bootstrap token Secret, Cluster Autoscaler in prod only and Argo CD with its root Application, without UI LoadBalancer Services or a bootstrap dependency on ESO/Cloudflare CRDs
+
 ### Requirement: Platform API readiness and installation ordering
-The platform root SHALL wait for the Kubernetes API's authenticated `/readyz` endpoint to return HTTP 200 before creating Kubernetes resources or installing Helm releases. It SHALL install Gateway API CRDs before Cilium, and Cilium before Argo CD. It MUST NOT gate provisioning on Talos, etcd, or Kubernetes node health checks or require a fixed-node inventory or Talos client configuration. Helm release readiness checks MAY still fail installation when the release's own resources cannot become ready. Successful provisioning SHALL confirm platform resource installation; node health and full GitOps convergence SHALL be checked separately during operations.
+The platform root SHALL wait for the Kubernetes API's authenticated `/readyz` endpoint to return HTTP 200 before creating Kubernetes resources or installing Helm releases. It SHALL install Gateway API CRDs before Cilium, and Cilium before Argo CD. Helm release readiness checks MAY still fail installation when the release's own resources cannot become ready.
 
 #### Scenario: API is starting
 - **WHEN** the Kubernetes API is not yet ready after cluster provisioning
@@ -80,13 +79,16 @@ The platform root SHALL wait for the Kubernetes API's authenticated `/readyz` en
 - **WHEN** the API is ready and the Gateway API and Cilium releases have been installed
 - **THEN** Argo CD installation proceeds without a separate node health check
 
-#### Scenario: Unready node
-- **WHEN** a fixed or burst node is NotReady but the API and the platform release resources can become ready
-- **THEN** that node's status does not independently fail the platform apply
-
 #### Scenario: Argo CD cannot become ready
 - **WHEN** Argo CD's release resources cannot become ready within the Helm timeout
 - **THEN** the platform apply fails through the release readiness check
+
+### Requirement: Provisioning does not gate on node health
+Platform provisioning MUST NOT gate on Talos, etcd, or Kubernetes node health checks or require a fixed-node inventory or Talos client configuration. Successful provisioning SHALL confirm platform resource installation; node health and full GitOps convergence SHALL be checked separately during operations.
+
+#### Scenario: Unready node
+- **WHEN** a fixed or burst node is NotReady but the API and the platform release resources can become ready
+- **THEN** that node's status does not independently fail the platform apply
 
 ### Requirement: Per-cluster GitOps enablement
 Both environments SHALL reconcile the same applicable platform services with environment values for storage, domains, credentials and lean activity. Provider/hardware components SHALL follow capabilities. Dev SHALL use local-path and prod cloud-block, with only one default class per cluster. KServe SHALL run InferenceServices as plain Deployments (`Standard` mode) in both environments; Knative is not installed.
@@ -104,7 +106,7 @@ Both environments SHALL reconcile the same applicable platform services with env
 - **THEN** that environment's Argo CD has no Application for it
 
 ### Requirement: Layered roots in CI
-PR validation SHALL lint roots and charts without state or secrets; separate trusted repository PR jobs SHALL publish `deploy/dev` and apply infrastructure changes to dev. Main SHALL reset `deploy/dev` and apply infrastructure changes to dev after lint succeeds; production SHALL apply only through manual dispatch on main. Fork PRs SHALL validate without deployment secrets. Foundation SHALL be applied by the operator. Root and child Argo applications SHALL share one tracked branch: `deploy/dev` in dev and `main` in prod.
+PR validation SHALL lint roots and charts without state or secrets, and fork PRs SHALL validate without deployment secrets. Trusted repository PR jobs SHALL publish `deploy/dev` and apply dev infrastructure. Main SHALL reset `deploy/dev` and apply dev infrastructure after lint succeeds; production SHALL apply only through manual dispatch on main. Foundation SHALL be applied by the operator. Root and child Argo applications SHALL share one tracked branch: `deploy/dev` in dev and `main` in prod.
 
 #### Scenario: Independent production deployment
 - **WHEN** production is manually deployed from main
