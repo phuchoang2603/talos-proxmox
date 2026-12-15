@@ -28,6 +28,7 @@ The motivation is in proposal.md (Why). These facts shape the design:
 - **Hard multi-tenancy,** such as vCluster or per-tenant Argo CD.
 - **Upstream kustomize references for Kubeflow.**
 - **Prod GCS identity.** It returns with prod, using GCP Workload Identity Federation on the same issuer.
+- **Marketplace tenant.** Deferred, see the proposal's Non-Goals.
 
 ## Decisions
 
@@ -79,7 +80,7 @@ Platform workloads declare their own `objectAccess` in their component values: K
 | Keys protecting retained data | ESO generator, then `PushSecret` to Doppler, then read back | none in dev today |
 
 - **Dex clients:** each in-cluster OIDC client secret (oauth2-proxy, Langfuse, OpenMetadata, RustFS console) comes from one generator `ExternalSecret` in `auth`. The client namespace receives it through a platform `kubernetes` store (see D5).
-- **What Doppler keeps:** the dev `talos-proxmox` config drops to about 15 keys. The marketplace needs no Doppler project. The gateway keeps one only if `GATEWAY_INTEGRATIONS_JSON` stays externally owned.
+- **What Doppler keeps:** the dev `talos-proxmox` config drops to about 15 keys. The gateway keeps one only if `GATEWAY_INTEGRATIONS_JSON` stays externally owned.
 
 *Alternative:* keep generating secrets in foundation with `random_password` and writing them to Doppler. Rejected, because it is the copying and sprawl being removed.
 
@@ -115,7 +116,7 @@ The platform `doppler` `ClusterSecretStore` excludes tenant-labelled namespaces.
 ### D7. Namespaces, Kubeflow, shared services
 - **Namespaces:**
   - platform: `kubeflow`, `kserve`, `openmetadata`, `polaris`, `langfuse`, `llm-gateway`, `models`
-  - tenants: `marketplace`, `gateway`, `gateway-data`, `gateway-ml` (a Profile), `gateway-llm`, `gateway-agents` (privileged, outside the mesh)
+  - tenants: `gateway`, `gateway-data`, `gateway-ml` (a Profile), `gateway-llm`, `gateway-agents` (privileged, outside the mesh)
 - **Kubeflow:** vendored, re-rendered from `kubeflow/manifests` `26.10.0` in multi-user mode with release image tags. It keeps the measured memory patches. Profile namespace labels come from the profile controller config. `ClusterTrainingRuntime` read access goes into an aggregate `kubeflow-edit` role. User identity comes from oauth2-proxy through the header mapping in `auth`.
 - **New components:**
   - `langfuse`: upstream chart with external CNPG, ClickHouse and Redis.
@@ -134,11 +135,7 @@ The platform `doppler` `ClusterSecretStore` excludes tenant-labelled namespaces.
   - S3 clients use web identity.
   - Model calls use ServiceAccount tokens.
 
-**Marketplace:**
-- **Namespace:** moves to `marketplace`.
-- **Credentials:** generated passwords and JWT and Meilisearch keys.
-- **Doppler:** no project.
-- **Removed:** `project.yaml` and the root.
+**Marketplace:** deferred, see Non-Goals.
 
 ## Risks / Trade-offs
 
@@ -152,7 +149,7 @@ The platform `doppler` `ClusterSecretStore` excludes tenant-labelled namespaces.
 
 1. Run gate 1.1 by hand on RustFS with a dev ServiceAccount token.
 2. Merge the platform PRs in task order. Lint and render pass at each step.
-3. Merge the gateway and marketplace changes.
+3. Merge the gateway change.
 4. Delete the internal Doppler keys and the tenant projects that are no longer needed. Delete the RustFS users.
 5. Destroy and re-provision dev, then verify every scenario.
 6. There is no rollback. Revert and re-provision if needed.

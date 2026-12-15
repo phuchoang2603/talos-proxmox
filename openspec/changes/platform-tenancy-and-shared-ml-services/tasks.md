@@ -3,13 +3,13 @@
 - [x] 1.1 Gate. Configure the RustFS OpenID provider (`CLAIM_NAME=sub`, audience `sts.rustfs`) against a temporary public issuer for dev, create a policy named `system:serviceaccount:default:sts-probe` for one prefix, and exchange a projected token from that ServiceAccount. Verify that the read and write succeed inside the prefix and are denied outside it. If the mapping fails, stop and report.
 - [x] 1.2 Set `KubeServiceAccountConfig.issuer` to `https://oidc-dev.phuchoang.sbs` (dev) or `https://oidc.phuchoang.sbs` (prod) and allow anonymous access to the discovery paths through `KubeAuthenticationConfig` in `terraform/modules/talos`. Point Substrate's JWT provider at the public issuer. Verify `tofu validate` passes.
 - [x] 1.3 In the cloudflare-tunnel component, bind issuer discovery to `system:unauthenticated` and publish only `/.well-known/openid-configuration` and `/openid/v1/jwks` at `oidc-dev.phuchoang.sbs`, verified against the cluster CA from a trust-manager `Bundle`. Verify the render includes no other path, and verify on dev that `https://oidc-dev.phuchoang.sbs/openid/v1/jwks` returns keys while any other path returns 404.
-- [x] 1.4 Add the tenant inventory `apps/components/tenants/values.yaml` and `apps/components/tenants/platform-object-access.yaml`, using the fields in design D1, for `gateway`, `marketplace` and the platform workloads (Kubeflow pipeline runner, Substrate, Langfuse, Polaris, OpenMetadata). Verify `helm lint` passes.
+- [x] 1.4 Add the tenant inventory `apps/components/tenants/values.yaml` and `apps/components/tenants/platform-object-access.yaml`, using the fields in design D1, for `gateway` and the platform workloads listed in `platform-object-access.yaml` (Kubeflow pipeline runner, Langfuse, Polaris, OpenMetadata, ClickHouse). Verify `helm lint` passes.
 - [ ] 1.5 Replace `consumer_projects`, `rustfs_consumers`, the RustFS users and service accounts, and the `object_*` Doppler writes in `terraform/foundation` with one `minio_iam_policy` per inventory `objectAccess` entry, named after its `sub`, plus the RustFS OpenID settings. Remove `env/dev/minio-*-policy.json` in both roots. Verify `tofu validate` passes and grep finds no `minio_iam_user`, `minio_iam_service_account` or `OBJECT_.*ACCESS_KEY`.
 - [ ] 1.6 Issue Doppler tenant tokens only for inventory entries with `doppler`. Delete `random_password` and `doppler_secret` resources for internal credentials, and any cross-project copy such as `CLICKHOUSE_GRAFANA_PASSWORD` into the gateway. Verify a plan creates no Doppler key outside the externally-originated list in design D3.
 
 ## 2. Tenants chart and secret delivery
 
-- [x] 2.1 Create `apps/components/tenants` to render the D6 objects per tenant: Namespaces, Profile, optional Doppler stores with token ExternalSecrets, the D5 platform `kubernetes` stores with reader Roles restricted by `resourceNames`, ResourceQuotas, the AppProject and the root Application. Verify the dev render contains exactly those objects for both tenants.
+- [x] 2.1 Create `apps/components/tenants` to render the D6 objects per tenant: Namespaces, Profile, optional Doppler stores with token ExternalSecrets, the D5 platform `kubernetes` stores with reader Roles restricted by `resourceNames`, ResourceQuotas, the AppProject and the root Application. Verify the dev render contains exactly those objects for the gateway tenant.
 - [x] 2.2 Register `tenants` in `apps/argocd/platform/values.yaml` after `external-secrets` and `kubeflow`. Verify the platform chart lint and conftest pass.
 - [x] 2.3 In `apps/components/external-secrets/values.yaml`, remove `gateway-doppler` and `marketplace-doppler` and exclude tenant-labelled namespaces from the platform store. Reduce `terraform/platform/external-secrets.tf` to the platform token. Verify grep finds no `gateway-doppler`, `marketplace-doppler` or `ESO_.*_DOPPLER_TOKEN` consumer Secret in `kube-system`.
 - [x] 2.4 Add conftest rules that reject a tenant AppProject with a non-empty `clusterResourceWhitelist`, and any ClusterSecretStore other than `doppler` or a tenant-restricted `doppler-<tenant>`. Verify each rule fails on a fixture and passes on the render.
@@ -39,7 +39,6 @@
 ## 6. Consumer repositories (separate OpenSpec changes in each repository)
 
 - [ ] 6.1 Gateway: implement design D8. Verify its render contains no cluster-scoped kind, no object key, and no LLM gateway API key.
-- [ ] 6.2 Marketplace: implement design D8. Verify its render contains no cluster-scoped kind and no Doppler store reference.
 
 ## 7. Native-configuration sweep
 
@@ -50,4 +49,4 @@
 ## 8. Rebuild and acceptance
 
 - [ ] 8.1 Delete the internal keys from the Doppler `talos-proxmox` dev config, delete tenant Doppler projects that are no longer declared, and delete the RustFS users. Then destroy and re-provision dev. Verify every Argo CD application is `Synced` and `Healthy`.
-- [ ] 8.2 Run every spec scenario on dev and record the evidence, including a rejected cluster-scoped sync, a cross-namespace Secret denial, a scoped STS exchange and an out-of-scope denial, a pipeline run in `gateway-ml`, a model call with a token and one without, and a Langfuse trace. List any scenario not verified.
+- [ ] 8.2 Run every spec scenario on dev and record the evidence, including a rejected cluster-scoped sync, a cross-namespace Secret denial, a scoped STS exchange and an out-of-scope denial, a pipeline run in `gateway-ml`, a model call with a token and one without, and a Langfuse trace, and an unlisted tenant namespace refused by `doppler-gateway`. List any scenario not verified.

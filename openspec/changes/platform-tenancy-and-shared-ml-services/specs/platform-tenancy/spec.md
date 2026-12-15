@@ -15,8 +15,8 @@ The platform SHALL declare each tenant in one inventory entry giving an id, a so
 Registering a tenant MUST NOT require any manual `kubectl apply`, token copy or one-time bootstrap step.
 
 #### Scenario: Fresh environment
-- **WHEN** an environment is provisioned from empty state with the tenant inventory listing `gateway` and `marketplace`
-- **THEN** both tenants' namespaces, declared stores, AppProjects and root Applications exist, and each root Application syncs from its tenant repository with no manual step
+- **WHEN** an environment is provisioned from empty state with the tenant inventory listing `gateway`
+- **THEN** its namespaces, declared stores, AppProject and root Application exist, and the root Application syncs from its tenant repository with no manual step
 
 ### Requirement: Tenant namespace naming
 Each tenant's namespaces SHALL be named `<tenant>`, or `<tenant>-<purpose>` for each additional purpose. Platform services SHALL run only in platform-owned namespaces, never in a tenant namespace.

@@ -15,7 +15,7 @@ Dev was just rebuilt from scratch, so this is the moment to redraw the boundary 
 
 - **BREAKING** The platform declares each consumer as a tenant from one inventory. That covers its namespaces, its AppProject and its root Application, plus a Doppler store only if the tenant has external secrets. Nothing is bootstrapped by hand.
 - **BREAKING** Tenant AppProjects allow no cluster-scoped resources and only the tenant's own namespaces.
-- **BREAKING** Platform services move to their own namespaces (`kubeflow`, `kserve`, `openmetadata`, `polaris`, `langfuse`, `llm-gateway`, `models`). Tenant namespaces are `marketplace`, `gateway`, `gateway-data`, `gateway-ml` and `gateway-llm`.
+- **BREAKING** Platform services move to their own namespaces (`kubeflow`, `kserve`, `openmetadata`, `polaris`, `langfuse`, `llm-gateway`, `models`). Tenant namespaces are `gateway`, `gateway-data`, `gateway-ml`, `gateway-llm` and `gateway-agents`.
 - **BREAKING** Kubeflow switches to native multi-user mode, with tenant ML namespaces as Profiles. It stays vendored.
 - **BREAKING** Object storage access becomes per-workload identity. A workload exchanges its projected Kubernetes ServiceAccount token at the RustFS STS endpoint for short-lived credentials scoped by a policy for that ServiceAccount. The static RustFS users, keys and `OBJECT_*_ACCESS_KEY_ID` secrets are removed.
 - **BREAKING** Doppler keeps only secrets that originate outside the cluster: third-party tokens, human logins and infrastructure credentials. Internal credentials are generated in the cluster, either by the owning operator (CNPG, Strimzi) or by ESO generators, and never written to Doppler. OpenTofu no longer copies values between Doppler projects.
@@ -30,6 +30,8 @@ Dev was just rebuilt from scratch, so this is the moment to redraw the boundary 
 - Sharing one Kafka, ClickHouse or Postgres instance between tenants.
 - Prod object identity on GCS. It is designed later, when prod returns.
 - Rewriting application code beyond endpoints, namespaces, secret names and credential providers. S3 clients switch to the standard web-identity credential chain.
+- Running or onboarding the marketplace tenant on dev. That is a future change, and it includes deleting the `refurbished-marketplace` Doppler project.
+- Upstream Substrate chart support for a projected object-store token.
 
 ## Capabilities
 
@@ -55,6 +57,6 @@ Dev was just rebuilt from scratch, so this is the moment to redraw the boundary 
   - `terraform/platform`
   - docs: gitops, secrets reference
 - **RustFS on TrueNAS:** OpenID identity provider settings.
-- **Doppler:** most keys deleted from `talos-proxmox`. The `payment-gateway-fraud-detection` and `refurbished-marketplace` projects are deleted unless they keep external secrets.
+- **Doppler:** most keys deleted from `talos-proxmox`. The `payment-gateway-fraud-detection` project is deleted unless it keeps external secrets.
 - **Consumer repositories:** chart consolidation, namespaces, generated secrets and web-identity S3 clients. Each gets its own OpenSpec change.
 - **Rollout:** dev, its Doppler internal keys and its RustFS users are wiped and rebuilt.
