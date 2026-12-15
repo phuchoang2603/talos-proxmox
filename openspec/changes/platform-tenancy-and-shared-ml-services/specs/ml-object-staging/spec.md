@@ -16,7 +16,7 @@ Object consumers SHALL access storage only through per-ServiceAccount identities
 - **THEN** the object store denies the request
 
 ### Requirement: Consumer storage handoff
-Both environments SHALL expose bucket, region, endpoint, STS endpoint and prefix configuration to workloads as non-secret configuration. Prod paths MUST NOT point at dev storage. Object storage readiness SHALL NOT imply dataset completeness. No object credential SHALL be handed to a consumer through Doppler.
+Both environments SHALL expose bucket, region, endpoint, STS endpoint and prefix configuration to workloads as non-secret configuration. Prod paths MUST NOT point at dev storage. Object storage readiness SHALL NOT imply dataset completeness. No object credential SHALL be handed to a consumer through Doppler, except the Substrate snapshot key.
 
 #### Scenario: Prod storage configuration
 - **WHEN** a prod consumer starts
@@ -24,7 +24,7 @@ Both environments SHALL expose bucket, region, endpoint, STS endpoint and prefix
 
 #### Scenario: Consumer object credential delivery
 - **WHEN** a consumer workload needs object access
-- **THEN** it obtains credentials by exchanging its own ServiceAccount token, and no ExternalSecret or Doppler key holds an object credential
+- **THEN** it obtains credentials by exchanging its own ServiceAccount token, and no ExternalSecret or Doppler key holds an object credential, other than the Substrate snapshot key
 
 #### Scenario: Bucket exists before export
 - **WHEN** infrastructure is ready but export data is absent
