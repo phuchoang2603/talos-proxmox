@@ -15,6 +15,7 @@
 - [x] 2.3 In `apps/components/external-secrets/values.yaml`, remove `gateway-doppler` and `marketplace-doppler` and exclude tenant-labelled namespaces from the platform store. Reduce `terraform/platform/external-secrets.tf` to the platform token. Verify grep finds no `gateway-doppler`, `marketplace-doppler` or `ESO_.*_DOPPLER_TOKEN` consumer Secret in `kube-system`.
 - [x] 2.4 Add conftest rules that reject a tenant AppProject with a non-empty `clusterResourceWhitelist`, and any ClusterSecretStore other than `doppler` or a tenant-restricted `doppler-<tenant>`. Verify each rule fails on a fixture and passes on the render.
 - [x] 2.5 Remove the old consumer namespaces (`llm`, `llm-agents`, `payment-gateway`, `data`, `ml`, `ecommerce`) from platform charts: the agentregistry and kagent watch-namespace Roles, the gpu-operator `llm-gpu` ResourceClaim, and the argo-rollouts Gateway API Role. Make each one inventory-driven, or move it to the tenant repo where it is tenant-owned. Verify that grepping the platform render for those namespace names finds nothing and that the four Applications are `Synced` on dev.
+- [ ] 2.6 Render each tenant Doppler store with one condition that ANDs the tenant label with the listed namespaces, and have the conftest `tenant_store` rule require exactly that shape. Verify on dev after sync that the gateway ExternalSecrets stay Ready and an ExternalSecret in `gateway-ml` referencing `doppler-gateway` is refused.
 
 ## 3. Platform components use generated credentials and workload identity
 

@@ -12,8 +12,14 @@ deny contains msg if {
 tenant_store(store) if {
 	tenant := trim_prefix(store.metadata.name, "doppler-")
 	tenant != store.metadata.name
-	some condition in store.spec.conditions
+	count(store.spec.conditions) == 1
+	condition := store.spec.conditions[0]
+	not condition.namespaces
+	not condition.namespaceRegexes
 	condition.namespaceSelector.matchLabels["platform.phuchoang.sbs/tenant"] == tenant
+	some expression in condition.namespaceSelector.matchExpressions
+	expression.key == "kubernetes.io/metadata.name"
+	expression.operator == "In"
 }
 
 deny contains msg if {

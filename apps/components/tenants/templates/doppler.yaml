@@ -28,8 +28,11 @@ spec:
     - namespaceSelector:
         matchLabels:
           platform.phuchoang.sbs/tenant: {{ $id }}
-      namespaces:
-{{- toYaml .namespaces | nindent 8 }}
+        matchExpressions:
+          - key: kubernetes.io/metadata.name
+            operator: In
+            values:
+{{- toYaml .namespaces | nindent 14 }}
   provider:
     doppler:
       auth:
