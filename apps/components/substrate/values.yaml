@@ -7,22 +7,64 @@ substrate:
     enabled: false
   ateApi:
     snapshotLocation: s3://platform-dev/substrate/
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        memory: 256Mi
     authorization:
       bootstrapOwners:
       - spiffe://cluster.local/ns/kagent/sa/kagent-controller
   atelet:
     enabled: false
+  ateController:
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 128Mi
+  ateIdpServer:
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 128Mi
   atenetRouter:
+    agentgateway:
+      resources:
+        requests:
+          cpu: 25m
+        limits:
+          memory: 128Mi
     requestParking:
       budget: 30s
     ingressAllowedSPIFFEIDs:
     - spiffe://cluster.local/ns/kagent/sa/kagent-controller
+  atenetEgress:
+    agentgateway:
+      resources:
+        requests:
+          cpu: 25m
+        limits:
+          memory: 128Mi
   credentialProvider:
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 128Mi
     namespacePolicies:
     - atespace: gateway-agents
       allowedNamespaces:
       - gateway-agents
   objectStorePlugin:
+    control:
+      resources:
+        requests:
+          cpu: 10m
+        limits:
+          memory: 128Mi
     extraEnv:
     - name: AWS_REGION
       value: us-east-1

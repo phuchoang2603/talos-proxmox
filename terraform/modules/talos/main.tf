@@ -14,6 +14,11 @@ locals {
         "runtime-config"           = "certificates.k8s.io/v1beta1=true"
         "service-account-jwks-uri" = "${var.service_account_issuer}/openid/v1/jwks"
       }
+      env = { GOMEMLIMIT = "6GiB" }
+      resources = {
+        requests = { cpu = "500m", memory = "7Gi" }
+        limits   = { memory = "7Gi" }
+      }
     }),
     yamlencode({
       apiVersion = "v1alpha1"
