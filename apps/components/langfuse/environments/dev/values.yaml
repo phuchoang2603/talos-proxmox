@@ -8,3 +8,7 @@ langfuse:
       providers:
         custom:
           issuer: https://auth-dev.phuchoang.sbs/dex
+
+postgresBackup:
+  bucket: postgres-backups-dev
+  endpointURL: https://minio.home.phuchoang.sbs
