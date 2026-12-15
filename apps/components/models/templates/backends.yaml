@@ -1,53 +1,21 @@
-{{- $chat := .Values.models.chat }}
-{{- $embedding := .Values.models.embedding }}
-{{- $decision := .Values.models.decision }}
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayBackend
-metadata:
-  name: {{ $chat.name }}
-spec:
-  ai:
-    provider:
-      custom:
-        model: {{ $chat.name }}
-        backendRef:
-          group: inference.networking.k8s.io
-          kind: InferencePool
-          name: {{ $chat.name }}-inference-pool
-        formats:
-          - type: Completions
-            path: /v1/chat/completions
+{{- $formats := dict "chat" (dict "type" "Completions" "path" "/v1/chat/completions") "embedding" (dict "type" "Embeddings" "path" "/v1/embeddings") "decision" (dict "type" "SystemOne" "path" "/v1/systemone") }}
+{{- range $role, $format := $formats }}
+{{- $model := get $.Values.models $role }}
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
-  name: {{ $embedding.name }}
+  name: {{ $model.name }}
 spec:
   ai:
     provider:
       custom:
-        model: {{ $embedding.name }}
+        model: {{ $model.name }}
         backendRef:
           kind: Service
-          name: {{ $embedding.name }}-kserve-workload-svc
+          name: {{ $model.name }}-kserve-workload-svc
           port: 8000
         formats:
-          - type: Embeddings
-            path: /v1/embeddings
----
-apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayBackend
-metadata:
-  name: {{ $decision.name }}
-spec:
-  ai:
-    provider:
-      custom:
-        model: {{ $decision.name }}
-        backendRef:
-          kind: Service
-          name: {{ $decision.name }}-kserve-workload-svc
-          port: 8000
-        formats:
-          - type: SystemOne
-            path: /v1/systemone
+          - type: {{ $format.type }}
+            path: {{ $format.path }}
+{{- end }}

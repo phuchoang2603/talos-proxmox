@@ -45,6 +45,105 @@ argo-cd:
       resource.compareoptions: 'ignoreAggregatedRoles: true
 
         '
+      resource.customizations.health.flink.apache.org_FlinkDeployment: |
+        hs = {}
+        local status = obj.status
+        if status == nil then
+          hs.status = "Progressing"
+          hs.message = "Waiting for the operator"
+          return hs
+        end
+        local reconciliation = status.reconciliationStatus or {}
+        if obj.spec.job ~= nil and obj.spec.job.state == "suspended" and reconciliation.lastReconciledSpec == nil then
+          hs.status = "Healthy"
+          hs.message = "Job is suspended"
+          return hs
+        end
+        local lifecycle = status.lifecycleState
+        local jobState = status.jobStatus ~= nil and status.jobStatus.state or nil
+        if lifecycle == "FAILED" or lifecycle == "ROLLED_BACK" or jobState == "FAILED" then
+          hs.status = "Degraded"
+          hs.message = status.error or reconciliation.error or ("lifecycle " .. tostring(lifecycle) .. ", job " .. tostring(jobState))
+          return hs
+        end
+        if status.jobManagerDeploymentStatus == "ERROR" then
+          hs.status = "Degraded"
+          hs.message = status.error or "JobManager deployment error"
+          return hs
+        end
+        if lifecycle == "SUSPENDED" then
+          hs.status = "Suspended"
+          hs.message = "Job is suspended"
+          return hs
+        end
+        if obj.spec.job == nil and status.jobManagerDeploymentStatus == "READY" then
+          hs.status = "Healthy"
+          hs.message = "Session cluster is ready"
+          return hs
+        end
+        if lifecycle == "STABLE" or (lifecycle == "DEPLOYED" and (jobState == "RUNNING" or jobState == "FINISHED")) then
+          hs.status = "Healthy"
+          hs.message = "Job " .. tostring(jobState)
+          return hs
+        end
+        hs.status = "Progressing"
+        hs.message = "lifecycle " .. tostring(lifecycle)
+        return hs
+      resource.customizations.health.nvidia.com_ClusterPolicy: |
+        hs = {}
+        local state = obj.status ~= nil and obj.status.state or nil
+        if state == "ready" then
+          hs.status = "Healthy"
+          hs.message = "GPU operator is ready"
+        elseif state == "notReady" then
+          hs.status = "Degraded"
+          hs.message = "GPU operator is not ready"
+        else
+          hs.status = "Progressing"
+          hs.message = "GPU operator state " .. tostring(state)
+        end
+        return hs
+      resource.customizations.health.agentgateway.dev_AgentgatewayBackend: |
+        hs = {}
+        if obj.status == nil or obj.status.conditions == nil then
+          hs.status = "Progressing"
+          hs.message = "Waiting for the controller"
+          return hs
+        end
+        for _, condition in ipairs(obj.status.conditions) do
+          if condition.type == "Accepted" then
+            if condition.status == "True" then
+              hs.status = "Healthy"
+              hs.message = condition.message
+            else
+              hs.status = "Degraded"
+              hs.message = condition.message
+            end
+            return hs
+          end
+        end
+        hs.status = "Progressing"
+        hs.message = "Waiting for the Accepted condition"
+        return hs
+      resource.customizations.health.agentgateway.dev_AgentgatewayPolicy: |
+        hs = {}
+        if obj.status == nil or obj.status.ancestors == nil or #obj.status.ancestors == 0 then
+          hs.status = "Progressing"
+          hs.message = "Waiting for an ancestor"
+          return hs
+        end
+        for _, ancestor in ipairs(obj.status.ancestors) do
+          for _, condition in ipairs(ancestor.conditions or {}) do
+            if (condition.type == "Accepted" or condition.type == "Attached") and condition.status == "False" then
+              hs.status = "Degraded"
+              hs.message = (ancestor.ancestorRef and ancestor.ancestorRef.name or "ancestor") .. ": " .. tostring(condition.message)
+              return hs
+            end
+          end
+        end
+        hs.status = "Healthy"
+        hs.message = "Policy is attached"
+        return hs
       url: https://argocd.phuchoang.sbs
       oidc.config: 'name: Dex
 

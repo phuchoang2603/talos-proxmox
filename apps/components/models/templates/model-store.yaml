@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-store
+  namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  storageClassName: local-path
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.modelStore.size }}
+{{- range $model := list .Values.models.chat .Values.models.embedding .Values.models.decision }}
+{{- $pod := include "platform-models.stagePod" (dict "root" $ "model" $model) }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $model.name }}-stage-{{ printf "%s%v%v" $pod $.Values.modelStore.retries $.Values.modelStore.deadlineSeconds | sha256sum | trunc 10 }}
+  namespace: {{ $.Values.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  backoffLimit: {{ $.Values.modelStore.retries }}
+  activeDeadlineSeconds: {{ $.Values.modelStore.deadlineSeconds }}
+  template:
+    spec:
+      {{- $pod | nindent 6 }}
+{{- end }}

@@ -1,6 +1,5 @@
 namespace: models
 gateway:
-  name: agentgateway
   namespace: llm-gateway
   principal: cluster.local/ns/llm-gateway/sa/agentgateway
 benchmarkPrincipal: cluster.local/ns/gateway-llm/sa/llm-benchmark
@@ -8,6 +7,16 @@ metricsAgent: cluster.local/ns/observability/sa/vmagent-vmks
 gpu:
   resourceClaimName: llm-gpu
   selectors: []
+modelStore:
+  size: 30Gi
+  nodeSelector:
+    nvidia.com/gpu.present: "true"
+  attemptSeconds: 1800
+  retries: 4
+  deadlineSeconds: 7200
+  resources:
+    requests: {cpu: 250m}
+    limits: {memory: 1Gi}
 vllm:
   image: vllm/vllm-openai:v0.34.0
   uid: 1000
@@ -55,7 +64,6 @@ models:
     name: d3-edge
     repo: vllm-sr/d3-edge
     revision: c454ee39b862248d70abd7f84195d2f54ffe6d43
-    image: vllm/vllm-openai:v0.34.0
     replicas: 1
     gpuMemoryUtilization: "0.10"
     args:

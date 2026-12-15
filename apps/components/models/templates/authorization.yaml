@@ -1,69 +1,22 @@
 {{- $gateway := .Values.gateway.principal }}
 {{- $benchmark := .Values.benchmarkPrincipal }}
 {{- $metrics := .Values.metricsAgent }}
-{{- $chat := .Values.models.chat.name }}
-{{- $embedding := .Values.models.embedding.name }}
-{{- $decision := .Values.models.decision.name }}
-{{- $epp := printf "cluster.local/ns/%s/sa/%s-epp-sa" .Values.namespace $chat }}
+{{- $callers := dict "chat" (list $gateway $benchmark $metrics) "embedding" (list $gateway $benchmark $metrics) "decision" (list $gateway $metrics) }}
+{{- range $role, $principals := $callers }}
+{{- $model := get $.Values.models $role }}
+---
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
-  name: {{ $chat }}-workload
+  name: {{ $model.name }}-workload
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: {{ $chat }}
+      app.kubernetes.io/name: {{ $model.name }}
       app.kubernetes.io/component: llminferenceservice-workload
   action: ALLOW
   rules:
     - from:
         - source:
-            principals: [{{ $gateway | quote }}, {{ $epp | quote }}, {{ $benchmark | quote }}, {{ $metrics | quote }}]
----
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: {{ $embedding }}-workload
-spec:
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: {{ $embedding }}
-      app.kubernetes.io/component: llminferenceservice-workload
-  action: ALLOW
-  rules:
-    - from:
-        - source:
-            principals: [{{ $gateway | quote }}, {{ $benchmark | quote }}, {{ $metrics | quote }}]
----
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: {{ $decision }}-workload
-spec:
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: {{ $decision }}
-      app.kubernetes.io/component: llminferenceservice-workload
-  action: ALLOW
-  rules:
-    - from:
-        - source:
-            principals: [{{ $gateway | quote }}, {{ $metrics | quote }}]
----
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: {{ $chat }}-scheduler
-spec:
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: {{ $chat }}
-      app.kubernetes.io/component: llminferenceservice-router-scheduler
-  action: ALLOW
-  rules:
-    - from:
-        - source:
-            principals: [{{ $gateway | quote }}]
-    - to:
-        - operation:
-            ports: ["9090"]
+            principals: {{ $principals | toJson }}
+{{- end }}

@@ -7,6 +7,3 @@ models:
     gpuMemoryUtilization: "0.64"
     resources:
       requests: {cpu: 500m}
-    schedulerResources:
-      requests: {cpu: 250m, memory: 128Mi}
-      limits: {memory: 128Mi}
