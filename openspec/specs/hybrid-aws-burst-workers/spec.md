@@ -83,11 +83,14 @@ Static CI SHALL validate roots and charts without remote state or deployment sec
 - **THEN** dev is deployed and production is planned without a production apply
 
 ### Requirement: Optional equivalent AWS deployment
-The three foundation, cluster and platform layers SHALL select one production cloud using cloud_provider, defaulting to GCP. AWS SHALL use a fixed m6a.xlarge control plane and three initial m6a.xlarge CPU workers, matching the GCP baseline. CPU ASGs SHALL have bounds 3–4 and optional Spot ASGs 0–4, with Cluster Autoscaler owning desired capacity. AWS SHALL use EBS CSI through the same cloud-block StorageClass and share the cloud credential, storage and node-label contracts. No Karpenter resources SHALL be installed. Cloud selection SHALL target fresh deployments rather than state or data migration.
+The three foundation, cluster and platform layers SHALL select one production cloud using cloud_provider, defaulting to GCP. AWS SHALL use EBS CSI through the same cloud-block StorageClass and share the cloud credential, storage and node-label contracts. No Karpenter resources SHALL be installed. Cloud selection SHALL target fresh deployments rather than state or data migration.
 
 #### Scenario: Default provider selected
 - **WHEN** foundation and production use their default cloud_provider
 - **THEN** no AWS resources are created or AWS credentials required
+
+### Requirement: AWS compute baseline
+AWS SHALL use a fixed m6a.xlarge control plane and three initial m6a.xlarge CPU workers, matching the GCP baseline. CPU ASGs SHALL have bounds 3–4 and optional Spot ASGs 0–4, with Cluster Autoscaler owning desired capacity.
 
 #### Scenario: Fresh AWS deployment selected
 - **WHEN** cloud_provider is aws with a current Talos AMI and AWS credentials

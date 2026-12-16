@@ -1,11 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Doppler holds only externally originated secrets
-Doppler SHALL be the single source for secrets that originate outside the cluster: third-party API tokens, identity-provider client secrets issued by external providers, human login credentials, infrastructure credentials, and credentials OpenTofu must emit (such as kubeconfig, talosconfig and autoscaler keys). Credentials used only between in-cluster components SHALL NOT be stored in Doppler. OpenTofu SHALL NOT copy a secret value from one Doppler project or config into another. Foundation SHALL be recreatable without imports of deleted resources. CI SHALL NOT write secrets through the Doppler CLI.
-
-#### Scenario: Fresh foundation
-- **WHEN** foundation is rebuilt from empty state
-- **THEN** the platform configs and scoped tokens are created, no obsolete imports are required, and no internal credential is written to Doppler
+Doppler SHALL be the single source for secrets that originate outside the cluster: third-party API tokens, identity-provider client secrets issued by external providers, human login credentials, infrastructure credentials, and credentials OpenTofu must emit (such as kubeconfig, talosconfig and autoscaler keys). Credentials used only between in-cluster components SHALL NOT be stored in Doppler.
 
 #### Scenario: Cluster apply
 - **WHEN** a cluster root is applied
@@ -23,8 +19,15 @@ Doppler SHALL be the single source for secrets that originate outside the cluste
 - **WHEN** the dev platform config is listed
 - **THEN** every key is either externally originated or emitted by OpenTofu, and none is a database, cache, salt, signing or internal API credential
 
+### Requirement: Doppler writes are declarative and copy-free
+OpenTofu SHALL NOT copy a secret value from one Doppler project or config into another. Foundation SHALL be recreatable without imports of deleted resources. CI SHALL NOT write secrets through the Doppler CLI.
+
+#### Scenario: Fresh foundation
+- **WHEN** foundation is rebuilt from empty state
+- **THEN** the platform configs and scoped tokens are created, no obsolete imports are required, and no internal credential is written to Doppler
+
 ### Requirement: Doppler secrets reach clusters only through stores
-Every Kubernetes Secret derived from Doppler SHALL be produced by External Secrets Operator from a secret store, except the bootstrap authentication Secret of the platform store and the production autoscaler's GCP credential Secret, both of which the platform root creates. Each store's credential MUST be a read-only Doppler token scoped to exactly one project and config, and read-only Doppler tokens MUST be the only Doppler credentials in the cluster. The platform SHALL own one `ClusterSecretStore` for its own project, restricted to platform namespaces. Tenant stores are defined by `Tenant Doppler stores`.
+Every Kubernetes Secret derived from Doppler SHALL be produced by External Secrets Operator from a secret store, except the bootstrap authentication Secret of the platform store and the production autoscaler's GCP credential Secret, both of which the platform root creates. The platform SHALL own one `ClusterSecretStore` for its own project, restricted to platform namespaces. Tenant stores are defined by `Tenant Doppler stores`.
 
 #### Scenario: Bootstrap store authentication
 - **WHEN** the platform root provisions a fresh environment before ESO is running
@@ -38,12 +41,8 @@ Every Kubernetes Secret derived from Doppler SHALL be produced by External Secre
 - **WHEN** the platform root installs the autoscaler
 - **THEN** it creates the production autoscaler's GCP credential Secret from the environment's Doppler config, and no ExternalSecret manages that Secret
 
-#### Scenario: Store token scope
-- **WHEN** a store's token is used to write, or to read a different project or config than the one it is scoped to
-- **THEN** Doppler rejects the request
-
 ### Requirement: Tenant Doppler stores
-A tenant SHALL have a Doppler project and token only if its inventory entry declares external secrets. For such a tenant, foundation SHALL issue one read-only `external-secrets` token per environment config. The platform SHALL deliver that token into the platform `operators` namespace through ESO, and SHALL own one `ClusterSecretStore` named `doppler-<tenant>`. That store's conditions SHALL admit only namespaces that carry the tenant's label and are listed for Doppler in the inventory. Tenant repositories SHALL NOT declare a store or a token manifest.
+A tenant SHALL have a Doppler project and token only if its inventory entry declares external secrets. For such a tenant, foundation SHALL issue one read-only `external-secrets` token per config, and the platform SHALL deliver it into `operators` through ESO and own one `ClusterSecretStore` named `doppler-<tenant>`. That store SHALL admit a namespace only if it carries the tenant's label AND is listed for Doppler in the inventory. Tenant repositories SHALL NOT declare a store or token manifest.
 
 #### Scenario: Tenant without external secrets
 - **WHEN** a tenant entry declares no external secrets
@@ -57,16 +56,23 @@ A tenant SHALL have a Doppler project and token only if its inventory entry decl
 - **WHEN** an ExternalSecret in another tenant's namespace or a platform namespace references `doppler-<tenant>`
 - **THEN** ESO refuses it
 
+#### Scenario: Unlisted tenant namespace
+- **WHEN** an ExternalSecret in a namespace that carries the tenant's label but is not listed for Doppler references `doppler-<tenant>`
+- **THEN** ESO refuses it
+
 #### Scenario: Consumer store token scope
 - **WHEN** a tenant store's token is used to read another tenant's project, the platform project, or to write
 - **THEN** Doppler rejects the request
 
 ### Requirement: In-cluster credential generation
-Credentials used only between in-cluster components SHALL be generated in the cluster. A component SHALL use its operator's native credential generation where one exists, for example CNPG application and managed-role secrets or Strimzi `KafkaUser` secrets. Otherwise it SHALL use an ESO generator owned by the namespace that consumes the credential. Generated credentials SHALL NOT be written to Doppler. A credential that protects data outliving the cluster SHALL be pushed to Doppler with ESO `PushSecret` and read back from there on rebuild.
+Credentials used only between in-cluster components SHALL be generated in the cluster, by the operator's native generation where one exists, for example CNPG application and managed-role secrets or Strimzi `KafkaUser` secrets, and otherwise by an ESO generator owned by the namespace that consumes the credential. Generated credentials SHALL NOT be written to Doppler, except retained-data keys.
 
 #### Scenario: Database password
 - **WHEN** a component's CNPG database is created on a fresh cluster
 - **THEN** its connection Secret is generated by CNPG or an ESO generator in the component namespace, and no Doppler key holds it
+
+### Requirement: Retained-data keys persist across rebuilds
+A credential that protects data outliving the cluster SHALL be pushed to Doppler with ESO `PushSecret` and read back from there on rebuild.
 
 #### Scenario: Retained-data key
 - **WHEN** a component declares an encryption key for data retained across rebuilds
@@ -91,7 +97,11 @@ When a platform service issues a credential that a tenant consumes, such as Lang
 
 ### Requirement: Clusters receive secrets only through the secret store
 **Reason**: Per-consumer `ClusterSecretStore`s are removed.
-**Migration**: Replaced by `Doppler secrets reach clusters only through stores` and `Tenant Doppler stores`.
+**Migration**: Replaced by `Doppler secrets reach clusters only through stores` and `Tenant Doppler stores`. `Secret store tokens are read-only and scoped` is unchanged.
+
+### Requirement: Platform-owned consumer stores
+**Reason**: Per-consumer `ClusterSecretStore`s are removed; a tenant store exists only when the tenant declares external secrets.
+**Migration**: Replaced by `Tenant Doppler stores`.
 
 ### Requirement: Consumer secret-store provisioning
 **Reason**: Consumer tokens in `kube-system` and cluster-wide consumer stores are removed; tenants without external secrets get no Doppler project.

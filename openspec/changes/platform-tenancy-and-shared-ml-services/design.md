@@ -28,6 +28,7 @@ The motivation is in proposal.md (Why). These facts shape the design:
 - **Hard multi-tenancy,** such as vCluster or per-tenant Argo CD.
 - **Upstream kustomize references for Kubeflow.**
 - **Prod GCS identity.** It returns with prod, using GCP Workload Identity Federation on the same issuer.
+- **Marketplace tenant.** Deferred, see the proposal's Non-Goals.
 
 ## Decisions
 
@@ -45,7 +46,7 @@ The motivation is in proposal.md (Why). These facts shape the design:
 
 Foundation reads the file with `yamldecode(file(...))`, and the `consumer_projects` local is deleted.
 
-Platform workloads declare their own `objectAccess` in their component values: Kubeflow, Substrate, Langfuse, Polaris and OpenMetadata. Foundation reads those through one `platform-object-access.yaml` next to the inventory, so there is one list per owner.
+Platform workloads declare their `objectAccess` in `apps/components/tenants/platform-object-access.yaml`, next to the inventory: Kubeflow, Langfuse, Polaris, OpenMetadata and ClickHouse. Foundation reads both files, so there is one list per owner.
 
 *Alternative:* a list in Terraform and a separate list in Helm. Rejected because the two drift.
 
@@ -58,11 +59,13 @@ Platform workloads declare their own `objectAccess` in their component values: K
 - **RustFS:** it gets one OpenID provider: `CONFIG_URL` points at that issuer, `CLIENT_ID` is the audience `sts.rustfs`, `CLAIM_NAME=sub`, and `CLAIM_PREFIX` is empty.
 - **Policies:** foundation creates one RustFS policy per declared ServiceAccount, named after its token `sub` (`system:serviceaccount:<ns>:<sa>`). The policy grants only that entry's prefixes.
 - **Workloads:** each workload mounts a projected token with audience `sts.rustfs` and sets `AWS_WEB_IDENTITY_TOKEN_FILE`, `AWS_ROLE_ARN` (ignored by RustFS but required by some SDKs) and `AWS_ENDPOINT_URL_STS`. The standard AWS SDK credential chain then refreshes credentials itself. Spark, Flink and Iceberg use `WebIdentityTokenFileCredentialsProvider`, and KFP uses `fromEnv: true`.
-- **Removed:** every `minio_iam_user`, `minio_iam_service_account` and `OBJECT_*_ACCESS_KEY_ID`.
+- **Substrate snapshots:** the vendored `substrate` and `substrate-atelet` charts cannot mount a projected token into the object-store plugin. Substrate therefore keeps one foundation-created RustFS key, limited to `substrate/` and delivered through the platform Doppler store (`ac7e13a`). The admission policy that injected a token was removed in `8a214ed`.
+- **Removed:** every `minio_iam_user`, `minio_iam_service_account` and `OBJECT_*_ACCESS_KEY_ID`, except `minio_iam_user.substrate_snapshots` and its `OBJECT_SUBSTRATE_*` keys.
 
 *Alternatives:*
 - **One static key per workload:** keeps rotation, storage and copy problems. Rejected.
 - **Trusting the cluster CA in RustFS:** the CA changes on every rebuild. Rejected.
+- **An admission policy that injects the token into Substrate:** reintroduces a mutating policy that the native-configuration sweep removed. Rejected until the charts expose the plugin's volumes.
 
 *Gate:* task 1.1 proves on RustFS that a `sub` containing `:` maps to a policy, before anything else depends on it. If it fails, stop and decide with the user.
 
@@ -77,9 +80,10 @@ Platform workloads declare their own `objectAccess` in their component values: K
 | Other internal keys | ESO generator `ExternalSecret` in the consuming namespace | Redis and ClickHouse passwords, Langfuse salt and nextauth, cookie and signing keys, Dex client secrets |
 | Internal CA pools | cert-manager `Issuer`/`Certificate` | Substrate CA pools |
 | Keys protecting retained data | ESO generator, then `PushSecret` to Doppler, then read back | none in dev today |
+| Substrate snapshot key | Foundation (`rustfs.tf`) into Doppler `talos-proxmox` | `OBJECT_SUBSTRATE_ACCESS_KEY_ID`, `OBJECT_SUBSTRATE_SECRET_ACCESS_KEY` (dev) |
 
 - **Dex clients:** each in-cluster OIDC client secret (oauth2-proxy, Langfuse, OpenMetadata, RustFS console) comes from one generator `ExternalSecret` in `auth`. The client namespace receives it through a platform `kubernetes` store (see D5).
-- **What Doppler keeps:** the dev `talos-proxmox` config drops to about 15 keys. The marketplace needs no Doppler project. The gateway keeps one only if `GATEWAY_INTEGRATIONS_JSON` stays externally owned.
+- **What Doppler keeps:** the dev `talos-proxmox` config drops to about 15 keys. The gateway keeps one only if `GATEWAY_INTEGRATIONS_JSON` stays externally owned.
 
 *Alternative:* keep generating secrets in foundation with `random_password` and writing them to Doppler. Rejected, because it is the copying and sprawl being removed.
 
@@ -115,7 +119,7 @@ The platform `doppler` `ClusterSecretStore` excludes tenant-labelled namespaces.
 ### D7. Namespaces, Kubeflow, shared services
 - **Namespaces:**
   - platform: `kubeflow`, `kserve`, `openmetadata`, `polaris`, `langfuse`, `llm-gateway`, `models`
-  - tenants: `marketplace`, `gateway`, `gateway-data`, `gateway-ml` (a Profile), `gateway-llm`, `gateway-agents` (privileged, outside the mesh)
+  - tenants: `gateway`, `gateway-data`, `gateway-ml` (a Profile), `gateway-llm`, `gateway-agents` (privileged, outside the mesh)
 - **Kubeflow:** vendored, re-rendered from `kubeflow/manifests` `26.10.0` in multi-user mode with release image tags. It keeps the measured memory patches. Profile namespace labels come from the profile controller config. `ClusterTrainingRuntime` read access goes into an aggregate `kubeflow-edit` role. User identity comes from oauth2-proxy through the header mapping in `auth`.
 - **New components:**
   - `langfuse`: upstream chart with external CNPG, ClickHouse and Redis.
@@ -134,11 +138,7 @@ The platform `doppler` `ClusterSecretStore` excludes tenant-labelled namespaces.
   - S3 clients use web identity.
   - Model calls use ServiceAccount tokens.
 
-**Marketplace:**
-- **Namespace:** moves to `marketplace`.
-- **Credentials:** generated passwords and JWT and Meilisearch keys.
-- **Doppler:** no project.
-- **Removed:** `project.yaml` and the root.
+**Marketplace:** deferred, see Non-Goals.
 
 ## Risks / Trade-offs
 
@@ -152,7 +152,7 @@ The platform `doppler` `ClusterSecretStore` excludes tenant-labelled namespaces.
 
 1. Run gate 1.1 by hand on RustFS with a dev ServiceAccount token.
 2. Merge the platform PRs in task order. Lint and render pass at each step.
-3. Merge the gateway and marketplace changes.
+3. Merge the gateway change.
 4. Delete the internal Doppler keys and the tenant projects that are no longer needed. Delete the RustFS users.
 5. Destroy and re-provision dev, then verify every scenario.
 6. There is no rollback. Revert and re-provision if needed.
@@ -188,5 +188,5 @@ Notes:
 - **Java SDK v2:** The default chain reads `AWS_WEB_IDENTITY_TOKEN_FILE` and `AWS_ROLE_ARN` ([credentials chain](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials-chain.html)). Prefetch is 5 min and stale time is 1 min ([WebIdentityTokenFileCredentialsProvider.java](https://raw.githubusercontent.com/aws/aws-sdk-java-v2/master/core/auth/src/main/java/software/amazon/awssdk/auth/credentials/WebIdentityTokenFileCredentialsProvider.java)). Service-specific endpoint variables arrived in 2.28.1 ([changelog summary](https://github.com/aws/aws-sdk-java-v2/blob/master/changelogs/2.28.x-CHANGELOG.md)). The [SDK guide](https://docs.aws.amazon.com/sdkref/latest/guide/feature-ss-endpoints.html) lists Java 2.x as supported and Java 1.x as not.
 - **Polaris:** The server uses the standard SDK chain. It takes a per-storage `stsEndpoint` ([1.9.0 docs](https://polaris.apache.org/releases/1.9.0/configuration/configuring-polaris-for-production/configuring-aws-s3-cloud-storage-specific/)). SDK version is from [libs.versions.toml](https://raw.githubusercontent.com/apache/polaris/apache-polaris-1.9.0/gradle/libs.versions.toml).
 - **Langfuse:** Event-upload keys are optional, and the blob allow-list notes that web-identity S3 exports call STS through the same host check ([env.ts](https://raw.githubusercontent.com/langfuse/langfuse/main/packages/shared/src/env.ts)). The [blob-storage docs](https://langfuse.com/self-hosting/deployment/infrastructure/blobstorage) describe IAM-role access without naming a web-identity token file.
-- **Substrate:** The values grep found `storageBackend: s3` and no web-identity or STS key. The repo's values pass static keys.
+- **Substrate:** The values grep found `storageBackend: s3` and no web-identity or STS key. The repo's values pass static keys, which stay as the documented exception in D2.
 - **Not confirmed:** OpenMetadata's S3 path and the Iceberg SDK version need a direct read at the pinned version.

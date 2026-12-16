@@ -5,21 +5,18 @@ Define how the platform declares application tenants and the namespaced-only bou
 ## ADDED Requirements
 
 ### Requirement: Declarative tenant registration
-The platform SHALL declare each tenant in one inventory. Each entry SHALL give an id, a source repository and the purpose namespaces. Optionally it gives external-secret Doppler settings, object-access ServiceAccounts, model-gateway clients, a Langfuse project and a Kubeflow Profile owner. From that entry alone the platform SHALL create:
-- the tenant's namespaces, labelled for the ambient mesh and pod security;
-- the stores the tenant needs;
-- one Argo CD AppProject;
-- one root Application, in the tenant's primary namespace, that reconciles the tenant repository's environment entrypoint.
-
-Registering a tenant MUST NOT require any manual `kubectl apply`, token copy or one-time bootstrap step.
-
-#### Scenario: Fresh environment
-- **WHEN** an environment is provisioned from empty state with the tenant inventory listing `gateway` and `marketplace`
-- **THEN** both tenants' namespaces, declared stores, AppProjects and root Applications exist, and each root Application syncs from its tenant repository with no manual step
+The platform SHALL declare each tenant in one inventory entry giving an id, a source repository and purpose namespaces, plus optional Doppler, object-access, model-gateway, Langfuse and Kubeflow Profile settings. From that entry alone the platform SHALL create the tenant's namespaces (labelled for the ambient mesh and pod security), the stores it needs, one Argo CD AppProject, and one root Application in the tenant's primary namespace reconciling the repository's environment entrypoint.
 
 #### Scenario: Tenant removed from inventory
 - **WHEN** a tenant entry is deleted and the platform reconciles
 - **THEN** that tenant's root Application, AppProject, stores, object policies and namespaces are pruned
+
+### Requirement: Tenant registration without manual steps
+Registering a tenant MUST NOT require any manual `kubectl apply`, token copy or one-time bootstrap step.
+
+#### Scenario: Fresh environment
+- **WHEN** an environment is provisioned from empty state with the tenant inventory listing `gateway`
+- **THEN** its namespaces, declared stores, AppProject and root Application exist, and the root Application syncs from its tenant repository with no manual step
 
 ### Requirement: Tenant namespace naming
 Each tenant's namespaces SHALL be named `<tenant>`, or `<tenant>-<purpose>` for each additional purpose. Platform services SHALL run only in platform-owned namespaces, never in a tenant namespace.

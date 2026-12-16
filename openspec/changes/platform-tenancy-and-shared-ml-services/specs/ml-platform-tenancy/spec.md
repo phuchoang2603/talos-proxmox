@@ -12,15 +12,18 @@ Kubeflow control-plane components SHALL run only in platform namespaces: `kubefl
 - **THEN** every Kubeflow controller, API server and web app pod is in `kubeflow` or `kserve`
 
 ### Requirement: Tenant ML namespaces are Profiles
-Each tenant ML namespace SHALL be a Kubeflow Profile declared in the tenant inventory, owned by the tenant's listed user. Pipelines, notebooks, experiments, training jobs and inference services SHALL run in that Profile namespace and SHALL be isolated per Profile. The per-namespace pipeline launcher and artifact configuration SHALL come from Kubeflow's own profile mechanism. Pipeline artifact access SHALL use the Profile's pipeline-runner ServiceAccount object identity, scoped to the tenant's artifact prefix, with no artifact access key.
-
-#### Scenario: Tenant runs a pipeline
-- **WHEN** the gateway owner submits a pipeline in `gateway-ml`
-- **THEN** it runs in `gateway-ml`, writes artifacts under the gateway's object prefix, and is not visible from another Profile
+Each tenant ML namespace SHALL be a Kubeflow Profile declared in the tenant inventory and owned by the tenant's listed user. Pipelines, notebooks, experiments, training jobs and inference services SHALL run in that Profile namespace and SHALL be isolated per Profile. The per-namespace pipeline launcher and artifact configuration SHALL come from Kubeflow's own profile mechanism.
 
 #### Scenario: Platform chart is tenant-agnostic
 - **WHEN** the platform Kubeflow application is rendered
 - **THEN** it contains no tenant service account, tenant namespace, tenant secret or tenant owner email
+
+### Requirement: Profile pipeline artifact identity
+Pipeline artifact access SHALL use the Profile's pipeline-runner ServiceAccount object identity, scoped to the tenant's artifact prefix, with no artifact access key.
+
+#### Scenario: Tenant runs a pipeline
+- **WHEN** the gateway owner submits a pipeline in `gateway-ml`
+- **THEN** it runs in `gateway-ml`, writes artifacts under the gateway's object prefix, and is not visible from another Profile
 
 ### Requirement: Shared training runtimes
 The platform SHALL publish its GPU training runtimes as cluster-wide runtimes. Every Profile namespace SHALL be able to read and reference them without a tenant-specific binding.
