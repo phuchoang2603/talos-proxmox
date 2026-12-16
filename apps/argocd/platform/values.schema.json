@@ -123,6 +123,9 @@
           },
           "skipCrds": {
             "type": "boolean"
+          },
+          "values": {
+            "type": "string"
           }
         }
       }

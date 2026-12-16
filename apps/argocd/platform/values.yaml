@@ -108,6 +108,11 @@ components:
     syncWave: "2"
     releaseName: kubeflow
     clusters: [dev, prod]
+    values: |
+      {{- with .Values.cloudStorage }}
+      objectStorage:
+        {{- toYaml . | nindent 2 }}
+      {{- end }}
   polaris:
     path: apps/components/polaris
     namespace: polaris
@@ -156,6 +161,8 @@ components:
     syncWave: "3"
     releaseName: tenants
     clusters: [dev]
+    values: |
+      cluster: {{ .Values.cluster }}
   metrics-server:
     path: apps/components/metrics-server
     namespace: kube-system
@@ -176,6 +183,10 @@ components:
     syncWave: "0"
     releaseName: ebs-csi
     clusters: [prod]
+    values: |
+      aws-ebs-csi-driver:
+        controller:
+          region: {{ .Values.cloudRegion | quote }}
     clouds: [aws]
     managedNamespaceMetadata: *privileged
   local-path-provisioner:

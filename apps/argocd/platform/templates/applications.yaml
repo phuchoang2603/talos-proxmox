@@ -22,17 +22,15 @@ spec:
 {{- if $app.skipCrds }}
       skipCrds: true
 {{- end }}
-{{- if eq $name "ebs-csi" }}
-      parameters:
-        - name: aws-ebs-csi-driver.controller.region
-          value: {{ $.Values.cloudRegion | quote }}
+{{- with $app.values }}
+{{- $values := tpl . (dict "Values" $.Values) | fromYaml }}
+{{- if hasKey $values "Error" }}
+{{- fail (printf "values of component %s: %s" $name $values.Error) }}
 {{- end }}
-{{- if and (eq $name "kubeflow") (eq $cluster "prod") $.Values.cloudStorage }}
-      parameters:
-        {{- range $key, $value := $.Values.cloudStorage }}
-        - name: objectStorage.{{ $key }}
-          value: {{ $value | quote }}
-        {{- end }}
+{{- if $values }}
+      valuesObject:
+        {{- toYaml $values | nindent 8 }}
+{{- end }}
 {{- end }}
       valueFiles:
         - environments/{{ $cluster }}/values.yaml
