@@ -53,7 +53,6 @@ spec:
         login: true
         passwordSecret: {name: kubeflow-catalog-db-credentials}
   storage:
-    storageClass: {{ .Values.storageClass | quote }}
     size: {{ .Values.databaseStorage | quote }}
 {{- range $db := list
   (dict "name" "cachedb" "owner" "kfp")

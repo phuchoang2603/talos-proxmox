@@ -1,4 +1,3 @@
-storageClass: local-path
 databaseSize: 5Gi
 redisInstance:
   name: langfuse-redis

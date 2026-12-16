@@ -1,4 +1,3 @@
-storageClass: cloud-block
 substrate:
   ateApi:
     snapshotLocation: s3://talos-proxmox-prod-platform/substrate/

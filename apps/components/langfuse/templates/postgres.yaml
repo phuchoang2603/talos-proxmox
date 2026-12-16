@@ -28,7 +28,6 @@ spec:
       database: langfuse
       owner: langfuse
   storage:
-    storageClass: {{ .Values.storageClass | quote }}
     size: {{ .Values.databaseSize }}
   resources:
     requests: {cpu: 50m}
