@@ -26,6 +26,7 @@
     google-cloud-sdk
 
     openspec
+    yq-go
 
     talosctl
   ];
