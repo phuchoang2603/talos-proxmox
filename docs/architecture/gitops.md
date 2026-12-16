@@ -45,7 +45,7 @@ The platform root installs Talos CCM before Argo CD so GCP cloud-node initializa
 
 ## Membership, overlays, and ordering
 
-The source of truth is [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml). Each component declares its `clusters`, destination namespace, source path, Helm release name, and sync wave; every component loads the optional `environments/<cluster>/values.yaml` overlay of its chart, and an optional `values` string is rendered with `tpl` against the platform values (`cluster`, `cloudRegion`, `cloudStorage`) into the Application's `valuesObject`.
+The source of truth is [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml). Each component declares its `clusters`, destination namespace, source path, Helm release name, and sync wave; every component loads the optional `environments/<cluster>/values.yaml` overlay of its chart, and an optional `values` string is rendered with `tpl` against the platform values (`cluster`, `domain`, `hostSuffix`, `cloudRegion`, `cloudStorage`) into the Application's `valuesObject`.
 
 Each component's `syncWave` and `clusters` list are in `values.yaml`; that file is the only table of wave order and environment membership.
 
