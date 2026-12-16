@@ -5,7 +5,7 @@ metadata:
 spec:
   gateways: [kubeflow/kubeflow-gateway]
   hosts:
-    - {{ .Values.tunnel.hostname }}
+    - {{ required "tunnel.hostname is required" .Values.tunnel.hostname }}
   http:
     - match:
         - uri: {prefix: /oauth2/}

@@ -9,7 +9,6 @@ redisInstance:
     limits: {memory: 128Mi}
 tunnel:
   clusterTunnel: talos-proxmox
-  hostname: langfuse.phuchoang.sbs
 generatedSecrets:
   langfuse-salt: {length: 32, encoding: hex}
   langfuse-encryption-key: {length: 32, encoding: hex}
@@ -23,7 +22,6 @@ langfuse:
     encryptionKey:
       secretKeyRef: {name: langfuse-encryption-key, key: password}
     nextauth:
-      url: https://langfuse.phuchoang.sbs
       secret:
         secretKeyRef: {name: langfuse-nextauth-secret, key: password}
     features:
@@ -37,7 +35,6 @@ langfuse:
           clientId: langfuse
           clientSecret:
             secretKeyRef: {name: langfuse-oidc, key: client-secret}
-          issuer: https://auth.phuchoang.sbs/dex
     image:
       tag: "4.88.0"
       pullPolicy: IfNotPresent

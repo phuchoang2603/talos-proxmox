@@ -1,4 +1,3 @@
-serviceAccountIssuer: https://oidc.phuchoang.sbs
 storageClass: cloud-block
 substrate:
   ateApi:

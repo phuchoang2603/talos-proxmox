@@ -7,7 +7,7 @@ subjects:
   - kind: Service
     name: langfuse-web
     spec:
-      fqdn: {{ .Values.tunnel.hostname }}
+      fqdn: {{ required "tunnel.hostname is required" .Values.tunnel.hostname }}
       target: http://langfuse-web.{{ .Release.Namespace }}.svc.cluster.local:3000
 tunnelRef:
   kind: ClusterTunnel

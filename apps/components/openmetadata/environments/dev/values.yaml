@@ -1,17 +1,3 @@
-tunnel:
-  hostname: openmetadata-dev.phuchoang.sbs
-openmetadata:
-  openmetadata:
-    config:
-      authentication:
-        authority: https://auth-dev.phuchoang.sbs/dex
-        callbackUrl: https://openmetadata-dev.phuchoang.sbs/callback
-        oidcConfiguration:
-          callbackUrl: https://openmetadata-dev.phuchoang.sbs/callback
-          serverUrl: https://openmetadata-dev.phuchoang.sbs
-      jwtTokenConfiguration:
-        jwtissuer: openmetadata-dev.phuchoang.sbs
-
 postgresBackup:
   bucket: postgres-backups-dev
   endpointURL: https://minio.home.phuchoang.sbs

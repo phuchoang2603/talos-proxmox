@@ -18,7 +18,6 @@ components:
 
 tunnel:
   clusterTunnel: talos-proxmox
-  hostname: kubeflow.phuchoang.sbs
 
 objectStorage:
   bucket: platform-dev

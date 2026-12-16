@@ -26,9 +26,7 @@ oauth2-proxy:
       memory: 64Mi
   extraArgs:
     provider: oidc
-    oidc-issuer-url: https://auth.phuchoang.sbs/dex
     skip-oidc-discovery: "true"
-    login-url: https://auth.phuchoang.sbs/dex/auth
     redeem-url: http://dex.auth.svc.cluster.local:5556/dex/token
     oidc-jwks-url: http://dex.auth.svc.cluster.local:5556/dex/keys
     redirect-url: /oauth2/callback
@@ -42,8 +40,6 @@ oauth2-proxy:
     # NOTE: cookie-refresh must stay below Dex's expiry.idTokens; dex-config does not set it, so Dex's default applies.
     cookie-refresh: 1h
     scope: "openid email profile offline_access"
-    cookie-domain: kubeflow.phuchoang.sbs,kagent.phuchoang.sbs,agentregistry.phuchoang.sbs
-    whitelist-domain: kubeflow.phuchoang.sbs,kagent.phuchoang.sbs,agentregistry.phuchoang.sbs
     cookie-samesite: lax
     pass-authorization-header: "true"
   config:
@@ -63,24 +59,11 @@ oauth2-proxy:
       xuanphuc.a1gv@gmail.com
 
 identity:
-  sharedUIHosts:
-    - kagent.phuchoang.sbs
-    - agentregistry.phuchoang.sbs
-  unauthenticatedHosts:
-    - langfuse.phuchoang.sbs
   email: xuanphuc.a1gv@gmail.com
-  issuer: https://auth.phuchoang.sbs/dex
   internalIssuer: http://dex.auth.svc.cluster.local:5556/dex
-  redirectURI: https://kubeflow.phuchoang.sbs/oauth2/callback
-  grafanaRedirectURI: https://grafana.phuchoang.sbs/login/generic_oauth
-  argocdRedirectURI: https://argocd.phuchoang.sbs/auth/callback
-  workflowsRedirectURI: https://workflows.phuchoang.sbs/oauth2/callback
-  openmetadataRedirectURI: https://openmetadata.phuchoang.sbs/callback
-  langfuseRedirectURI: https://langfuse.phuchoang.sbs/api/auth/callback/custom
 
 tunnel:
   clusterTunnel: talos-proxmox
-  hostname: auth.phuchoang.sbs
 
 secrets:
   refreshInterval: 1h

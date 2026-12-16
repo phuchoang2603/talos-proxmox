@@ -86,6 +86,8 @@ Each environment has one Cloudflare tunnel, created once outside the cluster and
 
 Argo CD uses ClusterIP Services in both environments, published through the environment tunnel at `argocd.phuchoang.sbs` in prod and `argocd-dev.phuchoang.sbs` in dev. Grafana follows the same pattern. No LAN LoadBalancer Services, address pools or L2 announcements are provisioned.
 
+Every platform-owned hostname is `<name><suffix>.<domain>`. The platform root's `public_domain` variable and its `host_suffix` local (empty in prod, `-<env>` elsewhere) are the only definition; they reach the platform chart as `domain` and `hostSuffix` through the bootstrap chart, and each component's `values` template in [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml) builds its hostnames with the `platform.host` helper. The same locals feed the Argo CD `url` and `oidc.config`.
+
 A `TunnelBinding` lives in its origin Service's namespace, and the component that owns the routing also owns its binding. The platform publishes three prod hostnames of its own:
 
 | Hostname | Origin | Owning component |

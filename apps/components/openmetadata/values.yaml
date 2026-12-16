@@ -43,9 +43,7 @@ openmetadata:
       authentication:
         provider: custom-oidc
         clientType: confidential
-        authority: https://auth.phuchoang.sbs/dex
         clientId: openmetadata
-        callbackUrl: https://openmetadata.phuchoang.sbs/callback
         responseType: code
         publicKeys:
           - http://dex.auth.svc.cluster.local:5556/dex/keys
@@ -62,15 +60,12 @@ openmetadata:
             secretRef: openmetadata-oidc-client
             secretKey: client-secret
           discoveryUri: http://dex.auth.svc.cluster.local:5556/dex/.well-known/openid-configuration
-          callbackUrl: https://openmetadata.phuchoang.sbs/callback
-          serverUrl: https://openmetadata.phuchoang.sbs
           scope: openid email profile
           clientAuthenticationMethod: client_secret_basic
           disablePkce: false
       jwtTokenConfiguration:
         rsapublicKeyFilePath: /etc/openmetadata/keys/public_key.der
         rsaprivateKeyFilePath: /etc/openmetadata/keys/private_key.der
-        jwtissuer: openmetadata.phuchoang.sbs
         keyId: openmetadata-prod
       fernetkey:
         value: ""
@@ -173,5 +168,4 @@ opensearch:
 
 tunnel:
   clusterTunnel: talos-proxmox
-  hostname: openmetadata.phuchoang.sbs
 postgresStorage: 10Gi

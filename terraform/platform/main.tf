@@ -12,6 +12,10 @@ locals {
     region   = nonsensitive(data.doppler_secrets.this.map.OBJECT_STORAGE_REGION)
   } : {}
 
+  host_suffix = var.env == "prod" ? "" : "-${var.env}"
+  argocd_host = "argocd${local.host_suffix}.${var.public_domain}"
+  auth_host   = "auth${local.host_suffix}.${var.public_domain}"
+
   secrets    = data.doppler_secrets.this.map
   kubeconfig = yamldecode(local.secrets.KUBECONFIG)
   kube = {
@@ -35,10 +39,29 @@ locals {
   }
 
   chart_values = {
-    for name, dir in local.chart_directories : name => [
-      for f in ["${dir}/values.yaml", "${dir}/environments/${var.env}/values.yaml"] : file(f) if fileexists(f)
-    ]
+    for name, dir in local.chart_directories : name => concat(
+      [for f in ["${dir}/values.yaml", "${dir}/environments/${var.env}/values.yaml"] : file(f) if fileexists(f)],
+      name == "argo-cd" ? [local.argocd_public_values] : [],
+    )
   }
+
+  argocd_public_values = yamlencode({
+    "argo-cd" = {
+      configs = {
+        cm = {
+          url           = "https://${local.argocd_host}"
+          "oidc.config" = <<-EOT
+            name: Dex
+            issuer: https://${local.auth_host}/dex
+            clientID: argocd
+            clientSecret: $argocd-oidc:client-secret
+            requestedScopes: [openid, profile, email]
+            enablePKCEAuthentication: true
+          EOT
+        }
+      }
+    }
+  })
 }
 
 data "doppler_secrets" "this" {

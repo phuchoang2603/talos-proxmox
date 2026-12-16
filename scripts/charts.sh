@@ -1,17 +1,20 @@
 kube_version=1.37.3
 clusters=(dev prod)
+# NOTE: these mirror the public_domain and host_suffix Terraform passes to the bootstrap chart.
+domain=phuchoang.sbs
+host_suffix() { [ "$1" = prod ] || echo "-$1"; }
 
 each_chart() {
-  local callback=$1 cluster chart overlay overlays work app src
+  local callback=$1 cluster chart overlay work app src
   local -A referenced=()
   work=$(mktemp -d)
 
   for cluster in "${clusters[@]}"; do
     for chart in apps/argocd/*/; do
-      "$callback" helm "$chart" "argocd-$(basename "$chart")-$cluster" "argocd-$(basename "$chart")-$cluster" render --set cluster="$cluster"
+      "$callback" helm "$chart" "argocd-$(basename "$chart")-$cluster" "argocd-$(basename "$chart")-$cluster" render --set cluster="$cluster" --set domain="$domain" --set hostSuffix="$(host_suffix "$cluster")"
     done
 
-    helm template platform apps/argocd/platform --namespace argo-cd --kube-version "$kube_version" --set cluster="$cluster" |
+    helm template platform apps/argocd/platform --namespace argo-cd --kube-version "$kube_version" --set cluster="$cluster" --set domain="$domain" --set hostSuffix="$(host_suffix "$cluster")" |
       yq -o=json -I=0 'select(.kind == "Application") | {"name": .metadata.name, "namespace": .spec.destination.namespace, "sources": (.spec.sources // [.spec.source])}' >"$work/apps"
 
     while IFS= read -r app; do
@@ -32,13 +35,10 @@ each_chart() {
 
   for chart in apps/components/*/; do
     [ -f "${chart}Chart.yaml" ] && [ -z "${referenced[$chart]:-}" ] || continue
-    overlays=("${chart}"environments/*/values.yaml)
-    if [ ! -f "${overlays[0]}" ]; then
-      "$callback" helm "$chart" "components-$(basename "$chart")" "components-$(basename "$chart")" render
-      continue
-    fi
-    for overlay in "${overlays[@]}"; do
-      "$callback" helm "$chart" "components-$(basename "$chart")-$(basename "$(dirname "$overlay")")" "components-$(basename "$chart")-$(basename "$(dirname "$overlay")")" render --values "$overlay"
+    for cluster in "${clusters[@]}"; do
+      overlay=()
+      [ ! -f "${chart}environments/$cluster/values.yaml" ] || overlay=(--values "${chart}environments/$cluster/values.yaml")
+      "$callback" helm "$chart" "components-$(basename "$chart")-$cluster" "components-$(basename "$chart")-$cluster" render "${overlay[@]}"
     done
   done
 

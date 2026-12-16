@@ -4,6 +4,7 @@
   "required": [
     "cluster",
     "components",
+    "domain",
     "repoURL",
     "syncRetry",
     "targetRevision"
@@ -157,6 +158,13 @@
           "type": "string"
         }
       }
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hostSuffix": {
+      "type": "string"
     }
   }
 }

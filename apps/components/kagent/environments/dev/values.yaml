@@ -1,5 +1,3 @@
-tunnel:
-  hostname: kagent-dev.phuchoang.sbs
 kagent:
   controller:
     env:
