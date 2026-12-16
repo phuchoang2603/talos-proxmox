@@ -21,3 +21,4 @@ rendered=$(mktemp -d)
 trap 'rm -rf "$rendered"' EXIT
 scripts/render.sh "$rendered"
 conftest test --policy policy "$rendered"/*.yaml
+conftest test --combine --policy policy/postgres --namespace postgres "$rendered"/components-*-dev.yaml apps/postgres-backups.yaml

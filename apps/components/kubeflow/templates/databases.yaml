@@ -7,6 +7,19 @@ metadata:
   namespace: kubeflow
 spec:
   instances: 1
+  {{- if .Values.postgresBackup }}
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: kubeflow-db
+  projectedVolumeTemplate:
+    sources:
+      - serviceAccountToken:
+          audience: sts.rustfs
+          expirationSeconds: 3600
+          path: object-identity/token
+  {{- end }}
   {{- with .Values.databaseNodeSelector }}
   affinity:
     nodeSelector:

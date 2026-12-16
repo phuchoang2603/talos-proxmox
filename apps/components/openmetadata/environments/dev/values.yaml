@@ -11,3 +11,7 @@ openmetadata:
           serverUrl: https://openmetadata-dev.phuchoang.sbs
       jwtTokenConfiguration:
         jwtissuer: openmetadata-dev.phuchoang.sbs
+
+postgresBackup:
+  bucket: postgres-backups-dev
+  endpointURL: https://minio.home.phuchoang.sbs

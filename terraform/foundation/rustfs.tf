@@ -19,16 +19,34 @@ locals {
     ]
   }
 
-  workload_object_access = merge({
+  platform_workload_access = merge({
     for entry in concat(flatten([for tenant in local.tenants : try(tenant.objectAccess, [])]), local.platform_object_access) :
-    "system:serviceaccount:${entry.namespace}:${entry.serviceAccount}" => entry
+    "system:serviceaccount:${entry.namespace}:${entry.serviceAccount}" => merge(entry, { bucket_arn = local.bucket_arn, list_prefix_scoped = true })
     }, {
-    "substrate-snapshots" = { prefixes = ["substrate/"], mode = "readwrite" }
+    "substrate-snapshots" = { prefixes = ["substrate/"], mode = "readwrite", bucket_arn = local.bucket_arn, list_prefix_scoped = true }
   })
+
+  postgres_backup_access = {
+    for entry in local.postgres_backups.clusters :
+    "system:serviceaccount:${entry.namespace}:${entry.name}" => {
+      prefixes           = ["${entry.namespace}/"]
+      mode               = "readwrite"
+      bucket_arn         = "arn:aws:s3:::${minio_s3_bucket.postgres_backups.bucket}"
+      list_prefix_scoped = false
+    }
+  }
+
+  workload_object_access = merge(local.platform_workload_access, local.postgres_backup_access)
 }
 
 resource "minio_s3_bucket" "platform" {
   bucket        = "platform-dev"
+  acl           = "private"
+  force_destroy = false
+}
+
+resource "minio_s3_bucket" "postgres_backups" {
+  bucket        = local.postgres_backups.bucket
   acl           = "private"
   force_destroy = false
 }
@@ -72,19 +90,27 @@ resource "minio_iam_policy" "workload" {
       {
         Effect   = "Allow"
         Action   = ["s3:GetBucketLocation"]
-        Resource = [local.bucket_arn]
+        Resource = [each.value.bucket_arn]
       },
-      {
-        Effect    = "Allow"
-        Action    = ["s3:ListBucket", "s3:ListBucketMultipartUploads"]
-        Resource  = [local.bucket_arn]
+      merge({
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket", "s3:ListBucketMultipartUploads"]
+        Resource = [each.value.bucket_arn]
+        }, each.value.list_prefix_scoped ? {
         Condition = { StringLike = { "s3:prefix" = flatten([for p in each.value.prefixes : [trimsuffix(p, "/"), "${trimsuffix(p, "/")}/*"]]) } }
-      },
+      } : {}),
       {
         Effect   = "Allow"
         Action   = local.object_actions[each.value.mode]
-        Resource = [for p in each.value.prefixes : "${local.bucket_arn}/${p}*"]
+        Resource = [for p in each.value.prefixes : "${each.value.bucket_arn}/${p}*"]
       },
     ]
   })
+
+  lifecycle {
+    precondition {
+      condition     = length(local.workload_object_access) == length(local.platform_workload_access) + length(local.postgres_backup_access)
+      error_message = "A Postgres backup ServiceAccount collides with a platform object-access ServiceAccount."
+    }
+  }
 }

@@ -1,0 +1,41 @@
+{{- with .Values.postgresBackup }}
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: langfuse-postgres
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  retentionPolicy: 7d
+  configuration:
+    destinationPath: s3://{{ .bucket }}/{{ $.Release.Namespace }}/
+    endpointURL: {{ .endpointURL }}
+    s3Credentials:
+      inheritFromIAMRole: true
+    data:
+      compression: zstd
+    wal:
+      compression: zstd
+  instanceSidecarConfiguration:
+    env:
+      - {name: AWS_REGION, value: us-east-1}
+      - {name: AWS_ROLE_ARN, value: "arn:aws:iam::000000000000:role/rustfs"}
+      - {name: AWS_ENDPOINT_URL_STS, value: {{ .endpointURL }}}
+      - {name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /projected/object-identity/token}
+    resources:
+      requests: {cpu: 10m}
+      limits: {memory: 512Mi}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: langfuse-postgres-daily
+spec:
+  schedule: "0 0 3 * * *"
+  immediate: true
+  backupOwnerReference: self
+  method: plugin
+  cluster: {name: langfuse-postgres}
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+{{- end }}

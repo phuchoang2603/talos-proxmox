@@ -1,1 +1,5 @@
 storageClass: local-path
+
+postgresBackup:
+  bucket: postgres-backups-dev
+  endpointURL: https://minio.home.phuchoang.sbs
