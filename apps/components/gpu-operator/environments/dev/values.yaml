@@ -3,7 +3,6 @@ claims:
     selectors:
       - cel:
           expression: "device.attributes['gpu.nvidia.com'].productName == 'NVIDIA GeForce GTX 1650'"
-manageClaims: true
 gpu-operator:
   dcgmExporter:
     config:
