@@ -333,6 +333,8 @@ components:
     managedNamespaceMetadata: *privileged
   cloudflare-tunnel:
     path: apps/components/cloudflare-tunnel
+    extraSources:
+      - path: apps/components/cloudflare-tunnel/operator
     releaseName: cloudflare-tunnel
     namespace: operators
     syncWave: "2"

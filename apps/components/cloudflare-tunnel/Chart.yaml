@@ -3,4 +3,3 @@ name: cloudflare-tunnel
 description: cloudflare-operator and the ClusterTunnel that application repositories bind hostnames to
 type: application
 version: 0.2.0
-appVersion: "0.13.1"

@@ -1,0 +1,67 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: operators
+resources:
+  - https://github.com/adyanth/cloudflare-operator//config/default?ref=v0.13.1
+patches:
+  - target:
+      kind: Namespace
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: cloudflare-operator-system
+  - target:
+      kind: CustomResourceDefinition
+    patch: |-
+      - op: replace
+        path: /metadata/annotations/cert-manager.io~1inject-ca-from
+        value: operators/cloudflare-operator-serving-cert
+  - target:
+      kind: Certificate|Issuer
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "-1"
+  - target:
+      kind: Certificate
+    patch: |-
+      - op: replace
+        path: /spec/dnsNames
+        value:
+          - cloudflare-operator-webhook-service.operators.svc
+          - cloudflare-operator-webhook-service.operators.svc.cluster.local
+  - target:
+      kind: Certificate
+      name: cloudflare-operator-metrics-certs
+    patch: |-
+      - op: replace
+        path: /spec/secretName
+        value: cloudflare-operator-metrics-server-cert
+  - target:
+      kind: Certificate
+      name: cloudflare-operator-serving-cert
+    patch: |-
+      - op: replace
+        path: /spec/secretName
+        value: cloudflare-operator-webhook-server-cert
+  - target:
+      kind: Deployment
+      name: cloudflare-operator-controller-manager
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/2
+        value: --cluster-resource-namespace=operators
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 10m
+            memory: 128Mi
+          limits:
+            memory: 128Mi
+      - op: replace
+        path: /spec/template/spec/volumes/0/secret/secretName
+        value: cloudflare-operator-webhook-server-cert

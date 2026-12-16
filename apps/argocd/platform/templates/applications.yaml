@@ -13,14 +13,9 @@ metadata:
     argocd.argoproj.io/sync-wave: {{ $app.syncWave | quote }}
 spec:
   project: talos-proxmox
-  source:
-    repoURL: {{ $.Values.repoURL | quote }}
-    targetRevision: {{ $.Values.targetRevision | quote }}
-    path: {{ $app.path }}
-    helm:
-      releaseName: {{ required (printf "releaseName is required for Helm component %s" $name) $app.releaseName }}
+{{- $helm := dict "releaseName" (required (printf "releaseName is required for Helm component %s" $name) $app.releaseName) "valueFiles" (list (printf "environments/%s/values.yaml" $cluster)) "ignoreMissingValueFiles" true }}
 {{- if $app.skipCrds }}
-      skipCrds: true
+{{- $_ := set $helm "skipCrds" true }}
 {{- end }}
 {{- with $app.values }}
 {{- $values := tpl . (dict "Values" $.Values) | fromYaml }}
@@ -28,13 +23,20 @@ spec:
 {{- fail (printf "values of component %s: %s" $name $values.Error) }}
 {{- end }}
 {{- if $values }}
-      valuesObject:
-        {{- toYaml $values | nindent 8 }}
+{{- $_ := set $helm "valuesObject" $values }}
 {{- end }}
 {{- end }}
-      valueFiles:
-        - environments/{{ $cluster }}/values.yaml
-      ignoreMissingValueFiles: true
+{{- $sources := list (dict "repoURL" $.Values.repoURL "targetRevision" $.Values.targetRevision "path" $app.path "helm" $helm) }}
+{{- range $app.extraSources }}
+{{- $sources = append $sources (dict "repoURL" $.Values.repoURL "targetRevision" $.Values.targetRevision "path" .path) }}
+{{- end }}
+{{- if gt (len $sources) 1 }}
+  sources:
+{{- toYaml $sources | nindent 4 }}
+{{- else }}
+  source:
+{{- toYaml (first $sources) | nindent 4 }}
+{{- end }}
   destination:
     server: https://kubernetes.default.svc
     namespace: {{ $app.namespace }}
