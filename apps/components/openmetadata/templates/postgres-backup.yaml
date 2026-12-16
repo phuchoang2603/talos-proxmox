@@ -24,7 +24,7 @@ spec:
       - {name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /projected/object-identity/token}
     resources:
       requests: {cpu: 10m}
-      limits: {memory: 128Mi}
+      limits: {memory: 512Mi}
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
