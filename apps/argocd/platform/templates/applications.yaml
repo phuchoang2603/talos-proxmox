@@ -34,10 +34,9 @@ spec:
           value: {{ $value | quote }}
         {{- end }}
 {{- end }}
-{{- with index ($app.valueFilesByCluster | default dict) $cluster }}
       valueFiles:
-{{- toYaml . | nindent 8 }}
-{{- end }}
+        - environments/{{ $cluster }}/values.yaml
+      ignoreMissingValueFiles: true
   destination:
     server: https://kubernetes.default.svc
     namespace: {{ $app.namespace }}

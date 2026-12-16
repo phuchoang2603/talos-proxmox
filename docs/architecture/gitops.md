@@ -45,7 +45,7 @@ The platform root installs Talos CCM before Argo CD so GCP cloud-node initializa
 
 ## Membership, overlays, and ordering
 
-The source of truth is [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml). Each component declares its `clusters`, destination namespace, source path, Helm release name, and sync wave; `valueFilesByCluster` selects optional environment overrides.
+The source of truth is [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml). Each component declares its `clusters`, destination namespace, source path, Helm release name, and sync wave; every component loads the optional `environments/<cluster>/values.yaml` overlay of its chart.
 
 Each component's `syncWave` and `clusters` list are in `values.yaml`; that file is the only table of wave order and environment membership.
 
@@ -120,7 +120,7 @@ An environment destroy leaves the tunnel and its DNS records in Cloudflare. The 
 ## Change a component
 
 1. Edit its chart or values under [`apps/components/`](../../apps/components/). Keep vendored dependencies and `Chart.lock` consistent when changing a dependency.
-2. For environment-specific settings, add or edit an overlay and reference it in `valueFilesByCluster`. To add/remove an environment, edit the component's `clusters` list.
+2. For environment-specific settings, add or edit the chart's `environments/<cluster>/values.yaml` overlay. To add/remove an environment, edit the component's `clusters` list.
 3. Lint/render the chart locally, then submit the Git change. CI validates the component charts and dev/prod platform definitions.
 4. After merging to `main`, check that environment's Application for Synced/Healthy status.
 

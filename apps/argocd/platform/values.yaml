@@ -39,18 +39,12 @@ components:
     syncWave: "-5"
     releaseName: resource-policy
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   argocd-post:
     path: apps/components/argocd-post
     namespace: argo-cd
     syncWave: "-4"
     releaseName: argocd-post
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   external-secrets:
     path: apps/components/external-secrets
     namespace: operators
@@ -83,11 +77,6 @@ components:
     syncWave: "1"
     releaseName: argo-workflows
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   spark-operator:
     path: apps/components/spark-operator
     namespace: operators
@@ -100,11 +89,6 @@ components:
     syncWave: "3"
     releaseName: argo-rollouts
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   flink-operator:
     path: apps/components/flink-operator
     namespace: operators
@@ -117,9 +101,6 @@ components:
     syncWave: "0"
     releaseName: auth
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   kubeflow:
     pruneLast: true
     path: apps/components/kubeflow
@@ -127,11 +108,6 @@ components:
     syncWave: "2"
     releaseName: kubeflow
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   polaris:
     path: apps/components/polaris
     namespace: polaris
@@ -139,9 +115,6 @@ components:
     releaseName: polaris
     clusters: [dev]
     managedNamespaceMetadata: *restrictedAmbient
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   clickhouse:
     path: apps/components/clickhouse
     namespace: clickhouse
@@ -156,18 +129,12 @@ components:
     releaseName: langfuse
     clusters: [dev]
     managedNamespaceMetadata: *restrictedAmbient
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   llm-gateway:
     path: apps/components/llm-gateway
     namespace: llm-gateway
     syncWave: "2"
     releaseName: llm-gateway
     clusters: [dev]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
     managedNamespaceMetadata: *restrictedAmbient
   models:
     path: apps/components/models
@@ -176,9 +143,6 @@ components:
     releaseName: models
     clusters: [dev]
     managedNamespaceMetadata: *restrictedAmbient
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   openmetadata:
     path: apps/components/openmetadata
     namespace: openmetadata
@@ -186,20 +150,12 @@ components:
     releaseName: openmetadata
     clusters: [dev, prod]
     managedNamespaceMetadata: *restrictedAmbient
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   tenants:
     path: apps/components/tenants
     namespace: argo-cd
     syncWave: "3"
     releaseName: tenants
     clusters: [dev]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   metrics-server:
     path: apps/components/metrics-server
     namespace: kube-system
@@ -272,11 +228,6 @@ components:
     releaseName: gpu-operator
     skipCrds: true
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
     managedNamespaceMetadata: *privileged
   observability:
     path: apps/components/observability
@@ -285,22 +236,12 @@ components:
     releaseName: observability
     clusters: [dev, prod]
     managedNamespaceMetadata: *privileged
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   cloudflare-tunnel:
     path: apps/components/cloudflare-tunnel
     releaseName: cloudflare-tunnel
     namespace: operators
     syncWave: "2"
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   substrate-crds:
     path: apps/components/substrate-crds
     namespace: ate-system
@@ -322,11 +263,6 @@ components:
     releaseName: substrate-atelet
     clusters: [dev, prod]
     managedNamespaceMetadata: *substrateNamespace
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   substrate:
     path: apps/components/substrate
     namespace: ate-system
@@ -334,11 +270,6 @@ components:
     releaseName: substrate
     clusters: [dev, prod]
     managedNamespaceMetadata: *substrateNamespace
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   kagent:
     path: apps/components/kagent
     namespace: kagent
@@ -352,11 +283,6 @@ components:
         pod-security.kubernetes.io/warn: privileged
         istio.io/dataplane-mode: none
         ate.dev/api-access: "true"
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   agentregistry:
     path: apps/components/agentregistry
     namespace: agentregistry
@@ -366,6 +292,3 @@ components:
     managedNamespaceMetadata:
       labels:
         istio.io/dataplane-mode: none
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml

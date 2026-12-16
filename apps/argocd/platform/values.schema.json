@@ -69,18 +69,6 @@
               "$ref": "#/definitions/cluster"
             }
           },
-          "valueFilesByCluster": {
-            "type": "object",
-            "propertyNames": {
-              "$ref": "#/definitions/cluster"
-            },
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
           "managedNamespaceMetadata": {
             "type": "object"
           },
