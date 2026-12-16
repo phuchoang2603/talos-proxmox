@@ -7,7 +7,7 @@ subjects:
   - kind: Service
     name: istio-ingressgateway
     spec:
-      fqdn: {{ .Values.tunnel.hostname }}
+      fqdn: {{ required "tunnel.hostname is required" .Values.tunnel.hostname }}
       target: http://istio-ingressgateway.istio-system.svc.cluster.local:80
 tunnelRef:
   kind: ClusterTunnel

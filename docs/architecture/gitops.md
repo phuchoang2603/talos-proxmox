@@ -45,7 +45,7 @@ The platform root installs Talos CCM before Argo CD so GCP cloud-node initializa
 
 ## Membership, overlays, and ordering
 
-The source of truth is [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml). Each component declares its `clusters`, destination namespace, source path, Helm release name, and sync wave; `valueFilesByCluster` selects optional environment overrides.
+The source of truth is [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml). Each component declares its `clusters`, destination namespace, source path, Helm release name, and sync wave; every component loads the optional `environments/<cluster>/values.yaml` overlay of its chart, and an optional `values` string is rendered with `tpl` against the platform values (`cluster`, `domain`, `hostSuffix`, `cloudRegion`, `cloudStorage`) into the Application's `valuesObject`.
 
 Each component's `syncWave` and `clusters` list are in `values.yaml`; that file is the only table of wave order and environment membership.
 
@@ -82,9 +82,11 @@ Application Secrets refresh hourly. Workloads that read credentials only at star
 
 ## Public hostnames
 
-Each environment has one Cloudflare tunnel, created once outside the cluster and named after it (`dev-talos`, `prod-talos`). The [`cloudflare-tunnel`](../../apps/components/cloudflare-tunnel/) chart installs the [Cloudflare operator](https://github.com/adyanth/cloudflare-operator) and a `ClusterTunnel` named `talos-proxmox` that runs that tunnel (`existingTunnel`) with the operator and a `cloudflared` Deployment in `operators`. The operator manifests and CRDs are vendored together from upstream kustomize output, since upstream ships no Helm chart. After changing the tag, regenerate them with `kubectl kustomize 'https://github.com/adyanth/cloudflare-operator.git/config/default?ref=v0.13.1' > apps/components/cloudflare-tunnel/files/cloudflare-operator.yaml`; the template substitutes the release namespace and prefixes the certificate Secrets. Never add public hostnames or other configuration to these tunnels in the Cloudflare dashboard: Cloudflare pushes dashboard configuration to `cloudflared`, replacing the ingress rules the operator writes.
+Each environment has one Cloudflare tunnel, created once outside the cluster and named after it (`dev-talos`, `prod-talos`). The [`cloudflare-tunnel`](../../apps/components/cloudflare-tunnel/) chart installs the [Cloudflare operator](https://github.com/adyanth/cloudflare-operator) and a `ClusterTunnel` named `talos-proxmox` that runs that tunnel (`existingTunnel`) with the operator and a `cloudflared` Deployment in `operators`. The operator comes from upstream kustomize output, since upstream ships no Helm chart: the Application's second source, [`operator/`](../../apps/components/cloudflare-tunnel/operator/kustomization.yaml), builds the pinned `config/default` base into `operators` with the certificate Secret names, DNS names and resources patched. Keeping it in the same Application keeps the CRDs from being pruned, which would delete every `ClusterTunnel` and `TunnelBinding`. To change the version, edit the `ref` in that file. Never add public hostnames or other configuration to these tunnels in the Cloudflare dashboard: Cloudflare pushes dashboard configuration to `cloudflared`, replacing the ingress rules the operator writes.
 
 Argo CD uses ClusterIP Services in both environments, published through the environment tunnel at `argocd.phuchoang.sbs` in prod and `argocd-dev.phuchoang.sbs` in dev. Grafana follows the same pattern. No LAN LoadBalancer Services, address pools or L2 announcements are provisioned.
+
+Every platform-owned hostname is `<name><suffix>.<domain>`. The platform root's `public_domain` variable and its `host_suffix` local (empty in prod, `-<env>` elsewhere) are the only definition; they reach the platform chart as `domain` and `hostSuffix` through the bootstrap chart, and each component's `values` template in [`apps/argocd/platform/values.yaml`](../../apps/argocd/platform/values.yaml) builds its hostnames with the `platform.host` helper. The same locals feed the Argo CD `url` and `oidc.config`.
 
 A `TunnelBinding` lives in its origin Service's namespace, and the component that owns the routing also owns its binding. The platform publishes three prod hostnames of its own:
 
@@ -120,7 +122,7 @@ An environment destroy leaves the tunnel and its DNS records in Cloudflare. The 
 ## Change a component
 
 1. Edit its chart or values under [`apps/components/`](../../apps/components/). Keep vendored dependencies and `Chart.lock` consistent when changing a dependency.
-2. For environment-specific settings, add or edit an overlay and reference it in `valueFilesByCluster`. To add/remove an environment, edit the component's `clusters` list.
+2. For environment-specific settings, add or edit the chart's `environments/<cluster>/values.yaml` overlay. To add/remove an environment, edit the component's `clusters` list.
 3. Lint/render the chart locally, then submit the Git change. CI validates the component charts and dev/prod platform definitions.
 4. After merging to `main`, check that environment's Application for Synced/Healthy status.
 

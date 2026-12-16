@@ -37,14 +37,12 @@ argo-workflows:
     sso:
       enabled: true
       issuer: http://dex.auth.svc.cluster.local:5556/dex
-      issuerAlias: https://auth.phuchoang.sbs/dex
       clientId:
         name: argo-workflows-sso
         key: client-id
       clientSecret:
         name: argo-workflows-sso
         key: client-secret
-      redirectUrl: https://workflows.phuchoang.sbs/oauth2/callback
       scopes: [profile, email]
       rbac:
         enabled: true
@@ -57,4 +55,3 @@ identity:
 
 tunnel:
   clusterTunnel: talos-proxmox
-  hostname: workflows.phuchoang.sbs

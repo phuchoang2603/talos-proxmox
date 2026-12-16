@@ -1,4 +1,3 @@
-{{- if .Values.platformServices.clickhouse }}
 {{- range $id, $t := .Values.tenants }}
 {{- with $t.clickhouse }}
 {{- $ns := .namespace }}
@@ -24,7 +23,6 @@ spec:
   dataFrom:
     - extract:
         key: {{ $secret }}
-{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}

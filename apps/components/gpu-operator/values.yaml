@@ -72,7 +72,6 @@ nvidia-dra-driver-gpu:
     computeDomains:
       enabled: false
 
-manageClaims: false
 claims:
   ml:
     namespace: gateway-ml

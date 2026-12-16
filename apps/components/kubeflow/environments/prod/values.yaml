@@ -1,4 +1,3 @@
-storageClass: cloud-block
 databaseNodeSelector:
   talos.dev/capacity-type: on-demand
 gpuTraining:

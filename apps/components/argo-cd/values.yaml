@@ -144,20 +144,6 @@ argo-cd:
         hs.status = "Healthy"
         hs.message = "Policy is attached"
         return hs
-      url: https://argocd.phuchoang.sbs
-      oidc.config: 'name: Dex
-
-        issuer: https://auth.phuchoang.sbs/dex
-
-        clientID: argocd
-
-        clientSecret: $argocd-oidc:client-secret
-
-        requestedScopes: [openid, profile, email]
-
-        enablePKCEAuthentication: true
-
-        '
     rbac:
       policy.default: ''
       scopes: '[email]'

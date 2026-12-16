@@ -126,7 +126,6 @@ spec:
         inherit: false
         passwordSecret: {name: agentregistry-postgres-owner}
   storage:
-    storageClass: {{ .Values.storageClass | quote }}
     size: 2Gi
   resources:
     requests: {cpu: 50m, memory: 750Mi}

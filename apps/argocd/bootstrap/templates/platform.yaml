@@ -13,6 +13,10 @@ spec:
       parameters:
         - name: cluster
           value: {{ .Values.cluster | quote }}
+        - name: domain
+          value: {{ .Values.domain | quote }}
+        - name: hostSuffix
+          value: {{ .Values.hostSuffix | quote }}
         - name: cloudProvider
           value: {{ .Values.cloudProvider | quote }}
         - name: cloudRegion

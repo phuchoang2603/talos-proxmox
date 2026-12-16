@@ -1,4 +1,3 @@
-storageClass: cloud-block
 opensearch:
   persistence:
     storageClass: cloud-block

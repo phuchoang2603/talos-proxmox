@@ -7,7 +7,7 @@ subjects:
   - kind: Service
     name: argo-workflows-server
     spec:
-      fqdn: {{ .Values.tunnel.hostname }}
+      fqdn: {{ required "tunnel.hostname is required" .Values.tunnel.hostname }}
       target: http://argo-workflows-server.{{ .Release.Namespace }}.svc.cluster.local:2746
 tunnelRef:
   kind: ClusterTunnel

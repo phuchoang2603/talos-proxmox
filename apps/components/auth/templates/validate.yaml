@@ -12,6 +12,3 @@
 {{- fail (printf "identity.%s must use https:// because Dex is published on the internet" $key) }}
 {{- end }}
 {{- end }}
-{{- if ne .Values.identity.issuer (printf "https://%s/dex" .Values.tunnel.hostname) }}
-{{- fail "identity.issuer must be https://<tunnel.hostname>/dex" }}
-{{- end }}

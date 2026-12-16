@@ -19,6 +19,12 @@ variable "repo_url" {
   default     = "https://github.com/phuchoang2603/talos-proxmox.git"
 }
 
+variable "public_domain" {
+  description = "DNS zone the public hostnames of the platform live in"
+  type        = string
+  default     = "phuchoang.sbs"
+}
+
 variable "cluster_autoscaler_image" {
   description = "Cluster Autoscaler image matching Kubernetes 1.37."
   type        = string

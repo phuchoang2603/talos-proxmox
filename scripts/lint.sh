@@ -11,9 +11,14 @@ for root in terraform/foundation terraform/cluster terraform/platform; do
 done
 
 helm_lint() {
-  local chart=$1
-  shift 2
-  helm lint --quiet --kube-version "$kube_version" "$chart" "$@"
+  local kind=$1 chart=$2 namespace=$5
+  [ "$kind" = helm ] || return 0
+  shift 5
+  local args=() arg
+  for arg in "$@"; do
+    [ "$arg" = --skip-crds ] || args+=("$arg")
+  done
+  helm lint --quiet --kube-version "$kube_version" --namespace "$namespace" "$chart" "${args[@]}"
 }
 each_chart helm_lint
 

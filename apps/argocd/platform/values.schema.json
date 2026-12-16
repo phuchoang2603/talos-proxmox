@@ -4,6 +4,7 @@
   "required": [
     "cluster",
     "components",
+    "domain",
     "repoURL",
     "syncRetry",
     "targetRevision"
@@ -69,18 +70,6 @@
               "$ref": "#/definitions/cluster"
             }
           },
-          "valueFilesByCluster": {
-            "type": "object",
-            "propertyNames": {
-              "$ref": "#/definitions/cluster"
-            },
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
           "managedNamespaceMetadata": {
             "type": "object"
           },
@@ -135,6 +124,25 @@
           },
           "skipCrds": {
             "type": "boolean"
+          },
+          "values": {
+            "type": "string"
+          },
+          "extraSources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -166,6 +174,13 @@
           "type": "string"
         }
       }
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hostSuffix": {
+      "type": "string"
     }
   }
 }

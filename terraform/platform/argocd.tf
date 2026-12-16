@@ -22,6 +22,8 @@ resource "helm_release" "argocd_bootstrap" {
 
   set = [
     { name = "cluster", value = var.env },
+    { name = "domain", value = var.public_domain },
+    { name = "hostSuffix", value = local.host_suffix },
     { name = "cloudProvider", value = local.cloud_provider },
     { name = "cloudRegion", value = local.cloud_region },
     { name = "repoURL", value = var.repo_url },

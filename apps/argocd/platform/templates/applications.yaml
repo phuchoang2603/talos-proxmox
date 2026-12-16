@@ -13,30 +13,29 @@ metadata:
     argocd.argoproj.io/sync-wave: {{ $app.syncWave | quote }}
 spec:
   project: talos-proxmox
-  source:
-    repoURL: {{ $.Values.repoURL | quote }}
-    targetRevision: {{ $.Values.targetRevision | quote }}
-    path: {{ $app.path }}
-    helm:
-      releaseName: {{ required (printf "releaseName is required for Helm component %s" $name) $app.releaseName }}
+{{- $helm := dict "releaseName" (required (printf "releaseName is required for Helm component %s" $name) $app.releaseName) "valueFiles" (list (printf "environments/%s/values.yaml" $cluster)) "ignoreMissingValueFiles" true }}
 {{- if $app.skipCrds }}
-      skipCrds: true
+{{- $_ := set $helm "skipCrds" true }}
 {{- end }}
-{{- if eq $name "ebs-csi" }}
-      parameters:
-        - name: aws-ebs-csi-driver.controller.region
-          value: {{ $.Values.cloudRegion | quote }}
+{{- with $app.values }}
+{{- $values := tpl . (dict "Values" $.Values) | fromYaml }}
+{{- if hasKey $values "Error" }}
+{{- fail (printf "values of component %s: %s" $name $values.Error) }}
 {{- end }}
-{{- if and (eq $name "kubeflow") (eq $cluster "prod") $.Values.cloudStorage }}
-      parameters:
-        {{- range $key, $value := $.Values.cloudStorage }}
-        - name: objectStorage.{{ $key }}
-          value: {{ $value | quote }}
-        {{- end }}
+{{- if $values }}
+{{- $_ := set $helm "valuesObject" $values }}
 {{- end }}
-{{- with index ($app.valueFilesByCluster | default dict) $cluster }}
-      valueFiles:
-{{- toYaml . | nindent 8 }}
+{{- end }}
+{{- $sources := list (dict "repoURL" $.Values.repoURL "targetRevision" $.Values.targetRevision "path" $app.path "helm" $helm) }}
+{{- range $app.extraSources }}
+{{- $sources = append $sources (dict "repoURL" $.Values.repoURL "targetRevision" $.Values.targetRevision "path" .path) }}
+{{- end }}
+{{- if gt (len $sources) 1 }}
+  sources:
+{{- toYaml $sources | nindent 4 }}
+{{- else }}
+  source:
+{{- toYaml (first $sources) | nindent 4 }}
 {{- end }}
   destination:
     server: https://kubernetes.default.svc

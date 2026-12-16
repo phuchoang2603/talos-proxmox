@@ -7,7 +7,7 @@ subjects:
   - kind: Service
     name: dex
     spec:
-      fqdn: {{ .Values.tunnel.hostname }}
+      fqdn: {{ required "tunnel.hostname is required" .Values.tunnel.hostname }}
       target: http://dex.{{ .Release.Namespace }}.svc.cluster.local:5556
 tunnelRef:
   kind: ClusterTunnel

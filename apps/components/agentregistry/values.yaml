@@ -20,4 +20,3 @@ agentregistry:
 
 tunnel:
   clusterTunnel: talos-proxmox
-  hostname: agentregistry.phuchoang.sbs

@@ -7,7 +7,7 @@ subjects:
   - kind: Service
     name: openmetadata
     spec:
-      fqdn: {{ .Values.tunnel.hostname }}
+      fqdn: {{ required "tunnel.hostname is required" .Values.tunnel.hostname }}
       target: http://openmetadata.{{ .Release.Namespace }}.svc.cluster.local:8585
 tunnelRef:
   kind: ClusterTunnel

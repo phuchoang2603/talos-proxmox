@@ -1,6 +1,8 @@
 repoURL: https://github.com/phuchoang2603/talos-proxmox.git
 targetRevision: main
 cluster: ""
+domain: ""
+hostSuffix: ""
 cloudProvider: gcp
 cloudRegion: us-central1
 cloudStorage: {}
@@ -39,18 +41,16 @@ components:
     syncWave: "-5"
     releaseName: resource-policy
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   argocd-post:
     path: apps/components/argocd-post
     namespace: argo-cd
     syncWave: "-4"
     releaseName: argocd-post
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
+    values: |
+      {{- $argocd := include "platform.host" (list . "argocd") }}
+      tunnel:
+        hostname: {{ $argocd }}
   external-secrets:
     path: apps/components/external-secrets
     namespace: operators
@@ -83,11 +83,16 @@ components:
     syncWave: "1"
     releaseName: argo-workflows
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
+    values: |
+      {{- $auth := include "platform.host" (list . "auth") }}
+      {{- $workflows := include "platform.host" (list . "workflows") }}
+      argo-workflows:
+        server:
+          sso:
+            issuerAlias: https://{{ $auth }}/dex
+            redirectUrl: https://{{ $workflows }}/oauth2/callback
+      tunnel:
+        hostname: {{ $workflows }}
   spark-operator:
     path: apps/components/spark-operator
     namespace: operators
@@ -100,11 +105,6 @@ components:
     syncWave: "3"
     releaseName: argo-rollouts
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   flink-operator:
     path: apps/components/flink-operator
     namespace: operators
@@ -117,9 +117,37 @@ components:
     syncWave: "0"
     releaseName: auth
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
+    values: |
+      {{- $auth := include "platform.host" (list . "auth") }}
+      {{- $kubeflow := include "platform.host" (list . "kubeflow") }}
+      {{- $kagent := include "platform.host" (list . "kagent") }}
+      {{- $agentregistry := include "platform.host" (list . "agentregistry") }}
+      {{- $langfuse := include "platform.host" (list . "langfuse") }}
+      {{- $grafana := include "platform.host" (list . "grafana") }}
+      {{- $argocd := include "platform.host" (list . "argocd") }}
+      {{- $workflows := include "platform.host" (list . "workflows") }}
+      {{- $openmetadata := include "platform.host" (list . "openmetadata") }}
+      oauth2-proxy:
+        extraArgs:
+          oidc-issuer-url: https://{{ $auth }}/dex
+          login-url: https://{{ $auth }}/dex/auth
+          cookie-domain: {{ $kubeflow }},{{ $kagent }},{{ $agentregistry }}
+          whitelist-domain: {{ $kubeflow }},{{ $kagent }},{{ $agentregistry }}
+      identity:
+        sharedUIHosts:
+          - {{ $kagent }}
+          - {{ $agentregistry }}
+        unauthenticatedHosts:
+          - {{ $langfuse }}
+        issuer: https://{{ $auth }}/dex
+        redirectURI: https://{{ $kubeflow }}/oauth2/callback
+        grafanaRedirectURI: https://{{ $grafana }}/login/generic_oauth
+        argocdRedirectURI: https://{{ $argocd }}/auth/callback
+        workflowsRedirectURI: https://{{ $workflows }}/oauth2/callback
+        openmetadataRedirectURI: https://{{ $openmetadata }}/callback
+        langfuseRedirectURI: https://{{ $langfuse }}/api/auth/callback/custom
+      tunnel:
+        hostname: {{ $auth }}
   kubeflow:
     pruneLast: true
     path: apps/components/kubeflow
@@ -127,11 +155,14 @@ components:
     syncWave: "2"
     releaseName: kubeflow
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
+    values: |
+      {{- $kubeflow := include "platform.host" (list . "kubeflow") }}
+      tunnel:
+        hostname: {{ $kubeflow }}
+      {{- with .Values.cloudStorage }}
+      objectStorage:
+        {{- toYaml . | nindent 2 }}
+      {{- end }}
   polaris:
     path: apps/components/polaris
     namespace: polaris
@@ -139,9 +170,6 @@ components:
     releaseName: polaris
     clusters: [dev]
     managedNamespaceMetadata: *restrictedAmbient
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   clickhouse:
     path: apps/components/clickhouse
     namespace: clickhouse
@@ -155,19 +183,31 @@ components:
     syncWave: "2"
     releaseName: langfuse
     clusters: [dev]
+    values: |
+      {{- $auth := include "platform.host" (list . "auth") }}
+      {{- $langfuse := include "platform.host" (list . "langfuse") }}
+      tunnel:
+        hostname: {{ $langfuse }}
+      langfuse:
+        langfuse:
+          nextauth:
+            url: https://{{ $langfuse }}
+          auth:
+            providers:
+              custom:
+                issuer: https://{{ $auth }}/dex
     managedNamespaceMetadata: *restrictedAmbient
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   llm-gateway:
     path: apps/components/llm-gateway
     namespace: llm-gateway
     syncWave: "2"
     releaseName: llm-gateway
     clusters: [dev]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
+    values: |
+      {{- $oidc := include "platform.host" (list . "oidc") }}
+      jwt:
+        issuer: https://{{ $oidc }}
+        jwksUrl: https://{{ $oidc }}/openid/v1/jwks
     managedNamespaceMetadata: *restrictedAmbient
   models:
     path: apps/components/models
@@ -176,30 +216,37 @@ components:
     releaseName: models
     clusters: [dev]
     managedNamespaceMetadata: *restrictedAmbient
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
   openmetadata:
     path: apps/components/openmetadata
     namespace: openmetadata
     syncWave: "3"
     releaseName: openmetadata
     clusters: [dev, prod]
+    values: |
+      {{- $auth := include "platform.host" (list . "auth") }}
+      {{- $openmetadata := include "platform.host" (list . "openmetadata") }}
+      openmetadata:
+        openmetadata:
+          config:
+            authentication:
+              authority: https://{{ $auth }}/dex
+              callbackUrl: https://{{ $openmetadata }}/callback
+              oidcConfiguration:
+                callbackUrl: https://{{ $openmetadata }}/callback
+                serverUrl: https://{{ $openmetadata }}
+            jwtTokenConfiguration:
+              jwtissuer: {{ $openmetadata }}
+      tunnel:
+        hostname: {{ $openmetadata }}
     managedNamespaceMetadata: *restrictedAmbient
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   tenants:
     path: apps/components/tenants
     namespace: argo-cd
     syncWave: "3"
     releaseName: tenants
     clusters: [dev]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
+    values: |
+      cluster: {{ .Values.cluster }}
   metrics-server:
     path: apps/components/metrics-server
     namespace: kube-system
@@ -220,6 +267,10 @@ components:
     syncWave: "0"
     releaseName: ebs-csi
     clusters: [prod]
+    values: |
+      aws-ebs-csi-driver:
+        controller:
+          region: {{ .Values.cloudRegion | quote }}
     clouds: [aws]
     managedNamespaceMetadata: *privileged
   local-path-provisioner:
@@ -272,11 +323,6 @@ components:
     releaseName: gpu-operator
     skipCrds: true
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
     managedNamespaceMetadata: *privileged
   observability:
     path: apps/components/observability
@@ -285,22 +331,14 @@ components:
     releaseName: observability
     clusters: [dev, prod]
     managedNamespaceMetadata: *privileged
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   cloudflare-tunnel:
     path: apps/components/cloudflare-tunnel
+    extraSources:
+      - path: apps/components/cloudflare-tunnel/operator
     releaseName: cloudflare-tunnel
     namespace: operators
     syncWave: "2"
     clusters: [dev, prod]
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   substrate-crds:
     path: apps/components/substrate-crds
     namespace: ate-system
@@ -322,29 +360,26 @@ components:
     releaseName: substrate-atelet
     clusters: [dev, prod]
     managedNamespaceMetadata: *substrateNamespace
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   substrate:
     path: apps/components/substrate
     namespace: ate-system
     syncWave: "4"
     releaseName: substrate
     clusters: [dev, prod]
+    values: |
+      {{- $oidc := include "platform.host" (list . "oidc") }}
+      serviceAccountIssuer: https://{{ $oidc }}
     managedNamespaceMetadata: *substrateNamespace
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   kagent:
     path: apps/components/kagent
     namespace: kagent
     syncWave: "5"
     releaseName: kagent
     clusters: [dev, prod]
+    values: |
+      {{- $kagent := include "platform.host" (list . "kagent") }}
+      tunnel:
+        hostname: {{ $kagent }}
     managedNamespaceMetadata:
       labels:
         pod-security.kubernetes.io/enforce: privileged
@@ -352,20 +387,16 @@ components:
         pod-security.kubernetes.io/warn: privileged
         istio.io/dataplane-mode: none
         ate.dev/api-access: "true"
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml
-      prod:
-        - environments/prod/values.yaml
   agentregistry:
     path: apps/components/agentregistry
     namespace: agentregistry
     syncWave: "5"
     releaseName: agentregistry
     clusters: [dev, prod]
+    values: |
+      {{- $agentregistry := include "platform.host" (list . "agentregistry") }}
+      tunnel:
+        hostname: {{ $agentregistry }}
     managedNamespaceMetadata:
       labels:
         istio.io/dataplane-mode: none
-    valueFilesByCluster:
-      dev:
-        - environments/dev/values.yaml

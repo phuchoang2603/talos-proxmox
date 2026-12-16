@@ -54,4 +54,3 @@ kagent:
     enabled: false
 tunnel:
   clusterTunnel: talos-proxmox
-  hostname: kagent.phuchoang.sbs

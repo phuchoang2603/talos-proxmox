@@ -1,4 +1,3 @@
-{{- if .Values.manageClaims }}
 {{- range .Values.claims }}
 ---
 apiVersion: resource.k8s.io/v1
@@ -20,5 +19,4 @@ spec:
           selectors:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-{{- end }}
 {{- end }}

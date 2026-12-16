@@ -1,6 +1,8 @@
 repoURL: https://github.com/phuchoang2603/talos-proxmox.git
 targetRevision: main
 cluster: ""
+domain: ""
+hostSuffix: ""
 cloudProvider: gcp
 cloudRegion: us-central1
 cloudStorage: {}

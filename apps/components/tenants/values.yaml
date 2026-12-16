@@ -1,9 +1,3 @@
-platformServices:
-  clickhouse: true
-  langfuse: true
-  openmetadata: true
-  polaris: true
-
 resourceQuota:
   hard:
     pods: "100"
